@@ -8,49 +8,52 @@
              Title="Sign in">
 
     <!-- Outer margin keeps the card off screen edges on phones; ScrollView lets small
-         landscape viewports reach the Sign In button when the keyboard is up. -->
+         landscape viewports reach the Sign In button when the keyboard is up.
+         The grid's star column caps the card at 420 px but lets it shrink on narrow phones. -->
     <ScrollView BackgroundColor="{StaticResource AppBackground}" Padding="20">
-        <Border WidthRequest="420" MaximumWidthRequest="420" Padding="36" VerticalOptions="Center"
-                HorizontalOptions="Center" Style="{StaticResource Card}">
-            <VerticalStackLayout Spacing="14">
+        <Grid ColumnDefinitions="*" MaximumWidthRequest="420" HorizontalOptions="Center">
+            <Border Padding="36" VerticalOptions="Center" HorizontalOptions="Fill"
+                    Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="14">
 
-                <Label Text="{x:Static app:Icons.Home}" FontFamily="Icons" FontSize="40"
-                       TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
-                <Label Text="Tuition Management" Style="{StaticResource PageTitle}"
-                       HorizontalOptions="Center" />
-                <Label Text="Admin Console Sign In" Style="{StaticResource StatLabel}"
-                       HorizontalOptions="Center" />
+                    <Label Text="{x:Static app:Icons.Home}" FontFamily="Icons" FontSize="40"
+                           TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+                    <Label Text="Tuition Management" Style="{StaticResource PageTitle}"
+                           HorizontalOptions="Center" />
+                    <Label Text="Admin Console Sign In" Style="{StaticResource StatLabel}"
+                           HorizontalOptions="Center" />
 
-                <Label Text="Username" Style="{StaticResource FieldLabel}" />
-                <Entry Text="{Binding Username}" Placeholder="admin" ReturnType="Next" />
+                    <Label Text="Username" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Username}" Placeholder="admin" ReturnType="Next" />
 
-                <Label Text="Password" Style="{StaticResource FieldLabel}" />
-                <Grid ColumnDefinitions="*,Auto">
-                    <Entry Grid.Column="0" Text="{Binding Password}"
-                           IsPassword="{Binding IsPasswordVisible, Converter={StaticResource InverseBool}}"
-                           Placeholder="••••••••" ReturnType="Go" />
-                    <Button Grid.Column="1" Text="{x:Static app:Icons.Eye}" FontFamily="Icons"
-                            BackgroundColor="Transparent" TextColor="{StaticResource TextSecondary}"
-                            WidthRequest="44" Command="{Binding TogglePasswordVisibilityCommand}" />
-                </Grid>
+                    <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Grid.Column="0" Text="{Binding Password}"
+                               IsPassword="{Binding IsPasswordVisible, Converter={StaticResource InverseBool}}"
+                               Placeholder="••••••••" ReturnType="Go" />
+                        <Button Grid.Column="1" Text="{x:Static app:Icons.Eye}" FontFamily="Icons"
+                                BackgroundColor="Transparent" TextColor="{StaticResource TextSecondary}"
+                                WidthRequest="44" Command="{Binding TogglePasswordVisibilityCommand}" />
+                    </Grid>
 
-                <HorizontalStackLayout Spacing="8">
-                    <CheckBox IsChecked="{Binding RememberMe}" />
-                    <Label Text="Remember me" VerticalTextAlignment="Center" />
-                </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="8">
+                        <CheckBox IsChecked="{Binding RememberMe}" />
+                        <Label Text="Remember me" VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
 
-                <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
-                       IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}"
-                       FontSize="13" />
+                    <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
+                           IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}"
+                           FontSize="13" />
 
-                <Button Text="Sign In" Command="{Binding LoginCommand}" Margin="0,8,0,0" />
+                    <Button Text="Sign In" Command="{Binding LoginCommand}" Margin="0,8,0,0" />
 
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                   Color="{StaticResource Primary}" HeightRequest="24" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                       Color="{StaticResource Primary}" HeightRequest="24" />
 
-                <Label Text="Default: admin / Admin@123" Style="{StaticResource StatLabel}"
-                       HorizontalOptions="Center" Margin="0,6,0,0" />
-            </VerticalStackLayout>
-        </Border>
+                    <Label Text="Default: admin / Admin@123" Style="{StaticResource StatLabel}"
+                           HorizontalOptions="Center" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </ScrollView>
 </ContentPage>

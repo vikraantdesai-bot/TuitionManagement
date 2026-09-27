@@ -4,8 +4,6 @@ namespace TuitionManagement.Views;
 
 public partial class AdminConsolePage : ContentPage
 {
-    // Drawer layout is driven by device width in device-independent pixels, not by platform.
-    private const double CompactBreakpoint = 720;
     private const double SidebarWidth = 264;
 
     private bool? _isCompact;
@@ -29,7 +27,8 @@ public partial class AdminConsolePage : ContentPage
         base.OnSizeAllocated(width, height);
         if (width <= 0) return;
 
-        var compact = width < CompactBreakpoint;
+        // Layout is driven by device width in device-independent pixels, not by platform.
+        var compact = width < Responsive.CompactBreakpoint;
         if (_isCompact == compact) return;
         _isCompact = compact;
         ApplyLayout(compact);
@@ -66,8 +65,8 @@ public partial class AdminConsolePage : ContentPage
             Sidebar.TranslationX = -SidebarWidth;
 
             await Task.WhenAll(
-                Sidebar.TranslateTo(0, 0, 180, Easing.CubicOut),
-                Scrim.FadeTo(1, 180));
+                Sidebar.TranslateToAsync(0, 0, 180, Easing.CubicOut),
+                Scrim.FadeToAsync(1, 180));
         }
         finally
         {
@@ -87,8 +86,8 @@ public partial class AdminConsolePage : ContentPage
         try
         {
             await Task.WhenAll(
-                Sidebar.TranslateTo(-SidebarWidth, 0, 140, Easing.CubicIn),
-                Scrim.FadeTo(0, 140));
+                Sidebar.TranslateToAsync(-SidebarWidth, 0, 140, Easing.CubicIn),
+                Scrim.FadeToAsync(0, 140));
 
             Sidebar.IsVisible = false;
             Sidebar.TranslationX = 0;

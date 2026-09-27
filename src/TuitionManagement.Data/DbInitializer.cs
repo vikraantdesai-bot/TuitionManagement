@@ -30,7 +30,48 @@ public static class DbInitializer
             }
         }
 
+        await EnsureFeeColumnsAsync(db, logger);
         await EnsureAdminAsync(db, logger);
+    }
+
+    /// <summary>
+    /// Adds columns introduced after the original schema. Both provisioning paths
+    /// (script or EnsureCreated) leave an existing database untouched, so new
+    /// columns are patched in additively here.
+    /// </summary>
+    private static async Task EnsureFeeColumnsAsync(AppDbContext db, ILogger? logger)
+    {
+        await AddColumnIfMissingAsync(db, "Subjects", "Fee",
+            "DECIMAL(12,2) NOT NULL CONSTRAINT DF_Subjects_Fee DEFAULT (0)", logger);
+        await AddColumnIfMissingAsync(db, "StudentSubjects", "Fee",
+            "DECIMAL(12,2) NULL", logger);
+    }
+
+    private static async Task AddColumnIfMissingAsync(AppDbContext db, string table, string column, string definition, ILogger? logger)
+    {
+        try
+        {
+            var conn = db.Database.GetDbConnection();
+            if (conn.State != System.Data.ConnectionState.Open)
+                await conn.OpenAsync();
+
+            using (var check = conn.CreateCommand())
+            {
+                check.CommandText = $"SELECT COL_LENGTH('dbo.{table}', '{column}')";
+                var length = await check.ExecuteScalarAsync();
+                if (length is not null && length is not DBNull) return;
+            }
+
+            using var alter = conn.CreateCommand();
+            alter.CommandText = $"ALTER TABLE dbo.{table} ADD {column} {definition}";
+            await alter.ExecuteNonQueryAsync();
+            logger?.LogInformation("Schema upgrade: added {Table}.{Column}.", table, column);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "Could not add column {Table}.{Column}; run Database/TuitionManagementDB.sql manually.", table, column);
+            throw;
+        }
     }
 
     private static async Task<bool> TablesExistAsync(AppDbContext db)

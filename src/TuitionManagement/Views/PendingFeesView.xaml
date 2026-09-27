@@ -2,15 +2,15 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
-             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:m="clr-namespace:TuitionManagement.Models;assembly=TuitionManagement.Shared"
              xmlns:app="clr-namespace:TuitionManagement"
              x:Class="TuitionManagement.Views.PendingFeesView"
              x:DataType="vm:PendingFeesViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+    <Grid RowDefinitions="Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
 
         <!-- Summary -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,*,2*" ColumnSpacing="16">
+        <Grid x:Name="SummaryGrid" Grid.Row="0" ColumnDefinitions="*,*,2*" ColumnSpacing="16">
             <Border Grid.Column="0" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Total Outstanding" Style="{StaticResource StatLabel}" />
@@ -34,52 +34,60 @@
             </Border>
         </Grid>
 
-        <!-- Header -->
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,10">
-            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,*,0.9*,Auto" ColumnSpacing="10">
-                <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="3" Text="Mobile" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="4" Text="Period" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="5" Text="Expected" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="6" Text="Paid" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="7" Text="Outstanding" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="8" Text="Days" Style="{StaticResource TableHeader}" />
-            </Grid>
-        </Border>
+        <!-- Wide table: header and rows share one horizontal scroller so columns stay aligned.
+             WidthRequest is re-fit to the viewport by WideTable.Attach. -->
+        <ScrollView x:Name="TableScroller" Grid.Row="1" Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Always">
+            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="1120">
 
-        <!-- Rows -->
-        <Grid Grid.Row="2" Grid.RowSpan="2">
-            <CollectionView ItemsSource="{Binding Pending}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="m:PendingFeeRow">
-                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,*,0.9*,Auto" ColumnSpacing="10">
-                                <Label Grid.Column="0" Text="{Binding StudentName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
-                                <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="3" Text="{Binding MobileNumber}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="4" Text="{Binding Period}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="5" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="6" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="7" Text="{Binding Outstanding, Converter={StaticResource Currency}}" VerticalTextAlignment="Center"
-                                       FontAttributes="Bold" TextColor="{StaticResource Danger}" />
-                                <Border Grid.Column="8" Padding="8,3" HorizontalOptions="Start" VerticalOptions="Center"
-                                        StrokeThickness="0" StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource Warning}">
-                                    <Label Text="{Binding DaysPending}" TextColor="White" FontSize="12" />
+                <!-- Header -->
+                <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,10">
+                    <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,*,0.9*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="3" Text="Mobile" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="4" Text="Period" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="5" Text="Expected" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="6" Text="Paid" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="7" Text="Outstanding" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="8" Text="Days" Style="{StaticResource TableHeader}" />
+                    </Grid>
+                </Border>
+
+                <!-- Rows -->
+                <Grid Grid.Row="1">
+                    <CollectionView ItemsSource="{Binding Pending}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:PendingFeeRow">
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,*,0.9*,Auto" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding StudentName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding MobileNumber}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="4" Text="{Binding Period}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="5" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="6" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="7" Text="{Binding Outstanding, Converter={StaticResource Currency}}" VerticalTextAlignment="Center"
+                                               FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                                        <Border Grid.Column="8" Padding="8,3" HorizontalOptions="Start" VerticalOptions="Center"
+                                                StrokeThickness="0" StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource Warning}">
+                                            <Label Text="{Binding DaysPending}" TextColor="White" FontSize="12" />
+                                        </Border>
+                                    </Grid>
                                 </Border>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-                <CollectionView.EmptyView>
-                    <Label Text="No outstanding fees. Everything is collected." HorizontalOptions="Center" Padding="40"
-                           TextColor="{StaticResource Success}" />
-                </CollectionView.EmptyView>
-            </CollectionView>
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
-                               HorizontalOptions="Center" VerticalOptions="Center" />
-        </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No outstanding fees. Everything is collected." HorizontalOptions="Center" Padding="40"
+                                   TextColor="{StaticResource Success}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Grid>
+        </ScrollView>
     </Grid>
 </ContentView>

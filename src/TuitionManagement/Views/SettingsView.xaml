@@ -11,7 +11,7 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Account" Style="{StaticResource SectionHeader}" Margin="0" />
-                    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                    <Grid x:Name="AccountGrid" ColumnDefinitions="160,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
                         <Label Grid.Row="0" Grid.Column="0" Text="Signed in as" Style="{StaticResource StatLabel}" />
                         <Label Grid.Row="0" Grid.Column="1" Text="{Binding CurrentUser}" FontAttributes="Bold" />
                         <Label Grid.Row="1" Grid.Column="0" Text="Role" Style="{StaticResource StatLabel}" />
@@ -23,11 +23,11 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Preferences" Style="{StaticResource SectionHeader}" Margin="0" />
-                    <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                    <Grid x:Name="PreferencesGrid" ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                         <Label Grid.Row="0" Grid.Column="0" Text="Default academic year" VerticalTextAlignment="Center" />
-                        <Entry Grid.Row="0" Grid.Column="1" Text="{Binding DefaultAcademicYear}" WidthRequest="200" HorizontalOptions="Start" />
+                        <Entry x:Name="DefaultYearEntry" Grid.Row="0" Grid.Column="1" Text="{Binding DefaultAcademicYear}" WidthRequest="200" HorizontalOptions="Start" />
                         <Label Grid.Row="1" Grid.Column="0" Text="API server address" VerticalTextAlignment="Center" />
-                        <Entry Grid.Row="1" Grid.Column="1" Text="{Binding ServerAddress}" Placeholder="http://10.0.2.2:5180" Keyboard="Url" WidthRequest="300" HorizontalOptions="Start" />
+                        <Entry x:Name="ServerAddressEntry" Grid.Row="1" Grid.Column="1" Text="{Binding ServerAddress}" Placeholder="http://10.0.2.2:5180" Keyboard="Url" WidthRequest="300" HorizontalOptions="Start" />
                     </Grid>
                     <HorizontalStackLayout>
                         <Button Text="Save Preferences" Command="{Binding SavePreferencesCommand}" />
@@ -39,23 +39,23 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Database" Style="{StaticResource SectionHeader}" Margin="0" />
                     <Label Text="Connection string is read from appsettings.json (never hard-coded)." Style="{StaticResource StatLabel}" />
-                    <HorizontalStackLayout Spacing="12">
-                        <Button Text="Test Connection" Style="{StaticResource SecondaryButton}" Command="{Binding TestConnectionCommand}" />
-                        <Label Text="{Binding ConnectionStatus}" VerticalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" />
-                    </HorizontalStackLayout>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Button Grid.Column="0" Text="Test Connection" Style="{StaticResource SecondaryButton}" Command="{Binding TestConnectionCommand}" />
+                        <Label Grid.Column="1" Text="{Binding ConnectionStatus}" VerticalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" LineBreakMode="WordWrap" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Change Password" Style="{StaticResource SectionHeader}" Margin="0" />
-                    <Grid ColumnDefinitions="200,*" ColumnSpacing="12" RowSpacing="8">
+                    <Grid x:Name="PasswordGrid" ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                         <Label Grid.Row="0" Grid.Column="0" Text="Current password" VerticalTextAlignment="Center" />
-                        <Entry Grid.Row="0" Grid.Column="1" Text="{Binding CurrentPassword}" IsPassword="True" WidthRequest="300" HorizontalOptions="Start" />
+                        <Entry x:Name="CurrentPasswordEntry" Grid.Row="0" Grid.Column="1" Text="{Binding CurrentPassword}" IsPassword="True" WidthRequest="300" HorizontalOptions="Start" />
                         <Label Grid.Row="1" Grid.Column="0" Text="New password" VerticalTextAlignment="Center" />
-                        <Entry Grid.Row="1" Grid.Column="1" Text="{Binding NewPassword}" IsPassword="True" WidthRequest="300" HorizontalOptions="Start" />
+                        <Entry x:Name="NewPasswordEntry" Grid.Row="1" Grid.Column="1" Text="{Binding NewPassword}" IsPassword="True" WidthRequest="300" HorizontalOptions="Start" />
                         <Label Grid.Row="2" Grid.Column="0" Text="Confirm new password" VerticalTextAlignment="Center" />
-                        <Entry Grid.Row="2" Grid.Column="1" Text="{Binding ConfirmPassword}" IsPassword="True" WidthRequest="300" HorizontalOptions="Start" />
+                        <Entry x:Name="ConfirmPasswordEntry" Grid.Row="2" Grid.Column="1" Text="{Binding ConfirmPassword}" IsPassword="True" WidthRequest="300" HorizontalOptions="Start" />
                     </Grid>
                     <HorizontalStackLayout>
                         <Button Text="Change Password" Command="{Binding ChangePasswordCommand}" />

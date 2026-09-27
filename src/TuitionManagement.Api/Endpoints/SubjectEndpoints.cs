@@ -5,7 +5,7 @@ namespace TuitionManagement.Api.Endpoints;
 
 public sealed record ValidateSubjectRequest(Subject Subject, bool IsNew);
 public sealed record SetSubjectActiveRequest(bool IsActive);
-public sealed record AssignSubjectRequest(int SubjectId, string? AcademicYear);
+public sealed record AssignSubjectRequest(int SubjectId, string? AcademicYear, decimal? Fee);
 
 public static class SubjectEndpoints
 {
@@ -67,7 +67,7 @@ public static class SubjectEndpoints
         api.MapPost("/students/{studentId:int}/subjects", async (
             int studentId, AssignSubjectRequest request, ISubjectService subjects, CancellationToken ct) =>
         {
-            await subjects.AssignAsync(studentId, request.SubjectId, request.AcademicYear, ct);
+            await subjects.AssignAsync(studentId, request.SubjectId, request.AcademicYear, request.Fee, ct);
             return Results.NoContent();
         });
 

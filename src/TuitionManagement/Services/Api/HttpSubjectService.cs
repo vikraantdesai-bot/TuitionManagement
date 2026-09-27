@@ -50,9 +50,9 @@ public sealed class HttpSubjectService : ISubjectService
         (await _api.GetAsync<ValueResponse<bool>>(
             $"api/students/{studentId}/subjects/{subjectId}/assigned" + ApiClient.Query(("academicYear", academicYear)), ct)).Value;
 
-    public Task AssignAsync(int studentId, int subjectId, string? academicYear, CancellationToken ct = default) =>
+    public Task AssignAsync(int studentId, int subjectId, string? academicYear, decimal? fee = null, CancellationToken ct = default) =>
         _api.PostAsync($"api/students/{studentId}/subjects",
-            new { SubjectId = subjectId, AcademicYear = academicYear }, ct);
+            new { SubjectId = subjectId, AcademicYear = academicYear, Fee = fee }, ct);
 
     public Task UnassignAsync(int studentSubjectId, CancellationToken ct = default) =>
         _api.DeleteAsync($"api/student-subjects/{studentSubjectId}", ct);

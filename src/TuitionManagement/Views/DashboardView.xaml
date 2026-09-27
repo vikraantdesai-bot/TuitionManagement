@@ -25,7 +25,7 @@
 
             <!-- Students -->
             <Label Text="Students" Style="{StaticResource SectionHeader}" />
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+            <Grid x:Name="StudentStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
                 <Border Grid.Column="0" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Total Students" Style="{StaticResource StatLabel}" />
@@ -54,7 +54,7 @@
 
             <!-- Fees -->
             <Label Text="Current Month Fees" Style="{StaticResource SectionHeader}" />
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+            <Grid x:Name="FeeStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
                 <Border Grid.Column="0" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Expected" Style="{StaticResource StatLabel}" />
@@ -83,7 +83,7 @@
 
             <!-- Syllabus -->
             <Label Text="Syllabus" Style="{StaticResource SectionHeader}" />
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+            <Grid x:Name="SyllabusStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
                 <Border Grid.Column="0" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Total Subjects" Style="{StaticResource StatLabel}" />

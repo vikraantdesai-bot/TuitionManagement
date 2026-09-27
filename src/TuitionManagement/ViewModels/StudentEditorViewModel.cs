@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TuitionManagement.Models;
@@ -9,8 +10,18 @@ namespace TuitionManagement.ViewModels;
 public partial class SubjectOption : ObservableObject
 {
     public Subject Subject { get; init; } = null!;
-    public string Display => Subject.SubjectName;
+    public string Display => Subject.IsActive ? Subject.SubjectName : Subject.SubjectName + " (inactive)";
+
     [ObservableProperty] private bool isSelected;
+    [ObservableProperty] private string feeText = string.Empty;
+
+    /// <summary>Parsed on save; null means the subject's standard fee applies.</summary>
+    public decimal? FeeOverride { get; set; }
+
+    public event Action? Changed;
+
+    partial void OnIsSelectedChanged(bool value) => Changed?.Invoke();
+    partial void OnFeeTextChanged(string value) => Changed?.Invoke();
 }
 
 public partial class StudentEditorViewModel : ViewModelBase
@@ -34,6 +45,7 @@ public partial class StudentEditorViewModel : ViewModelBase
     [ObservableProperty] private Student student = new();
     [ObservableProperty] private bool isNew = true;
     [ObservableProperty] private string? validationMessage;
+    [ObservableProperty] private string subjectFeeSummary = string.Empty;
 
     public ObservableCollection<SubjectOption> SubjectOptions { get; } = new();
     public Array Genders { get; } = Enum.GetValues(typeof(Gender));
@@ -48,9 +60,14 @@ public partial class StudentEditorViewModel : ViewModelBase
 
         await RunBusyAsync(async () =>
         {
-            var activeSubjects = await _subjects.GetActiveAsync();
+            var allSubjects = await _subjects.SearchAsync(null, null, null);
             SubjectOptions.Clear();
-            foreach (var s in activeSubjects) SubjectOptions.Add(new SubjectOption { Subject = s });
+            foreach (var s in allSubjects)
+            {
+                var option = new SubjectOption { Subject = s };
+                option.Changed += RecalculateSubjectFeeSummary;
+                SubjectOptions.Add(option);
+            }
 
             if (IsNew)
             {
@@ -68,9 +85,17 @@ public partial class StudentEditorViewModel : ViewModelBase
                 if (existing is not null) Student = existing;
 
                 var assigned = await _subjects.GetStudentSubjectsAsync(_studentId);
-                var assignedIds = assigned.Select(a => a.SubjectId).ToHashSet();
-                foreach (var opt in SubjectOptions) opt.IsSelected = assignedIds.Contains(opt.Subject.SubjectId);
+                foreach (var opt in SubjectOptions)
+                {
+                    var mapping = assigned.FirstOrDefault(a => a.SubjectId == opt.Subject.SubjectId);
+                    if (mapping is null) continue;
+                    opt.FeeOverride = mapping.Fee;
+                    opt.FeeText = mapping.Fee?.ToString("0.##", CultureInfo.CurrentCulture) ?? string.Empty;
+                    opt.IsSelected = true;
+                }
             }
+
+            RecalculateSubjectFeeSummary();
         });
     }
 
@@ -87,6 +112,12 @@ public partial class StudentEditorViewModel : ViewModelBase
                 return;
             }
 
+            if (!TryReadSubjectFees(out var feeError))
+            {
+                ValidationMessage = feeError;
+                return;
+            }
+
             if (IsNew)
                 _studentId = await _students.CreateAsync(Student);
             else
@@ -99,18 +130,76 @@ public partial class StudentEditorViewModel : ViewModelBase
         });
     }
 
+    private bool TryReadSubjectFees(out string? error)
+    {
+        error = null;
+        foreach (var opt in SubjectOptions.Where(o => o.IsSelected))
+        {
+            if (!TryParseFee(opt.FeeText, out var fee))
+            {
+                error = $"Enter a valid non-negative monthly fee for {opt.Display}.";
+                return false;
+            }
+            opt.FeeOverride = fee;
+        }
+        return true;
+    }
+
     private async Task SyncSubjectsAsync()
     {
         var current = await _subjects.GetStudentSubjectsAsync(_studentId);
-        var currentIds = current.Select(c => c.SubjectId).ToHashSet();
-        var selectedIds = SubjectOptions.Where(o => o.IsSelected).Select(o => o.Subject.SubjectId).ToHashSet();
 
-        foreach (var id in selectedIds.Except(currentIds))
-            await _subjects.AssignAsync(_studentId, id, Student.AcademicYear);
+        foreach (var opt in SubjectOptions.Where(o => o.IsSelected))
+        {
+            var mapping = current.FirstOrDefault(c => c.SubjectId == opt.Subject.SubjectId);
+            // A mapping from another academic year is re-assigned below, then retired by the loop underneath.
+            if (mapping is not null && mapping.AcademicYear == Student.AcademicYear && mapping.Fee == opt.FeeOverride) continue;
+            await _subjects.AssignAsync(_studentId, opt.Subject.SubjectId, Student.AcademicYear, opt.FeeOverride);
+        }
 
-        foreach (var mapping in current.Where(c => !selectedIds.Contains(c.SubjectId)))
+        foreach (var mapping in current.Where(c =>
+                     c.AcademicYear != Student.AcademicYear ||
+                     SubjectOptions.All(o => !o.IsSelected || o.Subject.SubjectId != c.SubjectId)))
             await _subjects.UnassignAsync(mapping.StudentSubjectId);
     }
+
+    private void RecalculateSubjectFeeSummary()
+    {
+        decimal total = 0;
+        var count = 0;
+        foreach (var opt in SubjectOptions.Where(o => o.IsSelected))
+        {
+            total += EffectiveFee(opt);
+            count++;
+        }
+
+        if (count == 0)
+            SubjectFeeSummary = "No subjects selected — the Monthly Fee below applies.";
+        else if (total <= 0)
+            SubjectFeeSummary = "Selected subjects have no fees configured — the Monthly Fee below applies.";
+        else
+            SubjectFeeSummary = $"Monthly total from subjects: {Money(total)}";
+    }
+
+    private static decimal EffectiveFee(SubjectOption option) =>
+        TryParseFee(option.FeeText, out var fee) ? fee ?? option.Subject.Fee : option.Subject.Fee;
+
+    private static bool TryParseFee(string? text, out decimal? fee)
+    {
+        fee = null;
+        if (string.IsNullOrWhiteSpace(text)) return true;
+
+        var raw = text.Trim();
+        if (!decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out var value) &&
+            !decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out value))
+            return false;
+        if (value < 0) return false;
+
+        fee = value;
+        return true;
+    }
+
+    private static string Money(decimal value) => value.ToString("C2", CultureInfo.GetCultureInfo("en-IN"));
 
     [RelayCommand]
     private void Cancel() => _nav.ShowStudents();

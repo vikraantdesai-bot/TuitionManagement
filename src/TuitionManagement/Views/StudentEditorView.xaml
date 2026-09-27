@@ -27,7 +27,7 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Personal Details" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                    <Grid x:Name="PersonalGrid" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16">
                         <VerticalStackLayout Grid.Column="0">
                             <Label Text="Full Name *" Style="{StaticResource FieldLabel}" />
                             <Entry Text="{Binding Student.FullName}" />
@@ -78,7 +78,7 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Academic Details" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />
-                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                    <Grid x:Name="AcademicGrid" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                         <VerticalStackLayout Grid.Column="0">
                             <Label Text="Class / Grade *" Style="{StaticResource FieldLabel}" />
                             <Picker ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding Student.ClassName}" />
@@ -111,20 +111,26 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Subjects" Style="{StaticResource SectionHeader}" Margin="0" />
-                    <Label Text="Select the subjects this student is enrolled in." Style="{StaticResource StatLabel}" />
-                    <CollectionView ItemsSource="{Binding SubjectOptions}" HeightRequest="200">
+                    <Label Text="Tick a subject, then optionally set a monthly fee for this student — leave it blank to use the subject's standard fee."
+                           Style="{StaticResource StatLabel}" />
+                    <CollectionView ItemsSource="{Binding SubjectOptions}" HeightRequest="220">
                         <CollectionView.ItemsLayout>
-                            <GridItemsLayout Orientation="Vertical" Span="3" />
+                            <GridItemsLayout x:Name="SubjectLayout" Orientation="Vertical" Span="3" />
                         </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="vm:SubjectOption">
-                                <HorizontalStackLayout Spacing="8" Padding="4">
-                                    <CheckBox IsChecked="{Binding IsSelected}" />
-                                    <Label Text="{Binding Display}" VerticalTextAlignment="Center" />
-                                </HorizontalStackLayout>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Padding="4">
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" />
+                                    <Label Grid.Column="1" Text="{Binding Display}" VerticalTextAlignment="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <Entry Grid.Column="2" Text="{Binding FeeText}" Keyboard="Numeric" WidthRequest="96"
+                                           Placeholder="{Binding Subject.Fee, Converter={StaticResource Currency}}"
+                                           IsEnabled="{Binding IsSelected}" />
+                                </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
+                    <Label Text="{Binding SubjectFeeSummary}" FontAttributes="Bold" />
                 </VerticalStackLayout>
             </Border>
 

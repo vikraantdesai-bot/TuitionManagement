@@ -59,7 +59,8 @@ public interface ISubjectService
     Task DeleteAsync(int subjectId, CancellationToken ct = default);
     Task<IReadOnlyList<StudentSubject>> GetStudentSubjectsAsync(int studentId, CancellationToken ct = default);
     Task<bool> IsAssignedAsync(int studentId, int subjectId, string? academicYear, CancellationToken ct = default);
-    Task AssignAsync(int studentId, int subjectId, string? academicYear, CancellationToken ct = default);
+    /// <summary>Enrols the student; <paramref name="fee"/> overrides the subject's fee for this student only (null clears the override).</summary>
+    Task AssignAsync(int studentId, int subjectId, string? academicYear, decimal? fee = null, CancellationToken ct = default);
     Task UnassignAsync(int studentSubjectId, CancellationToken ct = default);
 }
 

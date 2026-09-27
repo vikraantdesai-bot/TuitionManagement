@@ -3,20 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
              xmlns:views="clr-namespace:TuitionManagement.Views"
-             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:m="clr-namespace:TuitionManagement.Models;assembly=TuitionManagement.Shared"
              x:Class="TuitionManagement.Views.StudentSyllabusView"
              x:DataType="vm:StudentSyllabusViewModel">
 
     <Grid RowDefinitions="Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
 
-        <!-- Student picker -->
+        <!-- Student picker. Compact (phones): re-flowed to two rows in code-behind. -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
-            <Grid ColumnDefinitions="2*,Auto,2*,*" ColumnSpacing="12">
+            <Grid x:Name="PickerBar" ColumnDefinitions="2*,Auto,2*,*" ColumnSpacing="12">
                 <Entry Grid.Column="0" Placeholder="Search student…" Text="{Binding StudentSearch}" ReturnCommand="{Binding SearchStudentCommand}" />
                 <Button Grid.Column="1" Text="Find" Style="{StaticResource SecondaryButton}" Command="{Binding SearchStudentCommand}" />
-                <Picker Grid.Column="2" Title="Select student" ItemsSource="{Binding StudentMatches}"
+                <Picker x:Name="StudentPicker" Grid.Column="2" Title="Select student" ItemsSource="{Binding StudentMatches}"
                         ItemDisplayBinding="{Binding FullName}" SelectedItem="{Binding SelectedStudent}" />
-                <Border Grid.Column="3" Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="{StaticResource AppBackground}">
+                <Border x:Name="ProgressChip" Grid.Column="3" Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="{StaticResource AppBackground}">
                     <Label VerticalTextAlignment="Center" HorizontalTextAlignment="Center">
                         <Label.Text>
                             <MultiBinding StringFormat="{}Overall {0}%  ({1}/{2})">
@@ -30,7 +30,8 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" ColumnDefinitions="280,*" ColumnSpacing="16">
+        <!-- Wide: panes side by side. Compact: stacked, re-flowed in code-behind. -->
+        <Grid x:Name="PaneGrid" Grid.Row="1" ColumnDefinitions="280,*" ColumnSpacing="16">
 
             <!-- Subject progress list -->
             <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
@@ -64,7 +65,7 @@
             </Border>
 
             <!-- Chapter / topic tree -->
-            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0">
+            <Border x:Name="TreePane" Grid.Column="1" Style="{StaticResource Card}" Padding="0">
                 <CollectionView ItemsSource="{Binding Chapters}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="vm:ChapterRow">
@@ -82,18 +83,18 @@
                                            TextColor="{StaticResource Primary}" VerticalTextAlignment="Center" />
                                 </Grid>
 
+                                <!-- Status is shown by the icon colour and the picker text, so the row stays narrow enough for phones. -->
                                 <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Topics}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:TopicRow">
-                                            <Grid ColumnDefinitions="Auto,*,Auto,180" ColumnSpacing="10" Padding="8,2">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="8,2">
                                                 <Label Grid.Column="0" Text="{Binding Status, Converter={StaticResource TopicStatusConv}, ConverterParameter=icon}"
                                                        FontFamily="Icons"
                                                        TextColor="{Binding Status, Converter={StaticResource TopicStatusConv}, ConverterParameter=color}"
                                                        VerticalTextAlignment="Center" />
-                                                <Label Grid.Column="1" Text="{Binding TopicName}" VerticalTextAlignment="Center" />
-                                                <Label Grid.Column="2" Text="{Binding Status}" VerticalTextAlignment="Center"
-                                                       TextColor="{Binding Status, Converter={StaticResource TopicStatusConv}, ConverterParameter=color}" />
-                                                <Picker Grid.Column="3" ItemsSource="{Binding BindingContext.StatusOptions, Source={RelativeSource AncestorType={x:Type views:StudentSyllabusView}}}"
+                                                <Label Grid.Column="1" Text="{Binding TopicName}" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                                                <Picker Grid.Column="2" WidthRequest="150"
+                                                        ItemsSource="{Binding BindingContext.StatusOptions, Source={RelativeSource AncestorType={x:Type views:StudentSyllabusView}}}"
                                                         SelectedItem="{Binding Status}" />
                                             </Grid>
                                         </DataTemplate>

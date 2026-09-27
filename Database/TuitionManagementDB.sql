@@ -117,10 +117,12 @@ CREATE TABLE dbo.Subjects
     SubjectName  NVARCHAR(100)  NOT NULL,
     ClassName    NVARCHAR(30)   NULL,
     Description  NVARCHAR(500)  NULL,
+    Fee          DECIMAL(12,2)  NOT NULL CONSTRAINT DF_Subjects_Fee DEFAULT (0),
     IsActive     BIT            NOT NULL CONSTRAINT DF_Subjects_IsActive DEFAULT (1),
     CreatedDate  DATETIME2(3)   NOT NULL CONSTRAINT DF_Subjects_CreatedDate DEFAULT (SYSUTCDATETIME()),
     CONSTRAINT PK_Subjects PRIMARY KEY CLUSTERED (SubjectId),
-    CONSTRAINT UQ_Subjects_SubjectCode UNIQUE (SubjectCode)
+    CONSTRAINT UQ_Subjects_SubjectCode UNIQUE (SubjectCode),
+    CONSTRAINT CK_Subjects_Fee CHECK (Fee >= 0)
 );
 GO
 
@@ -130,13 +132,15 @@ CREATE TABLE dbo.StudentSubjects
     StudentId        INT           NOT NULL,
     SubjectId        INT           NOT NULL,
     AcademicYear     NVARCHAR(20)  NULL,
+    Fee              DECIMAL(12,2) NULL,
     StartDate        DATE          NULL,
     EndDate          DATE          NULL,
     IsActive         BIT           NOT NULL CONSTRAINT DF_StudentSubjects_IsActive DEFAULT (1),
     CONSTRAINT PK_StudentSubjects PRIMARY KEY CLUSTERED (StudentSubjectId),
     CONSTRAINT FK_StudentSubjects_Students FOREIGN KEY (StudentId) REFERENCES dbo.Students (StudentId) ON DELETE CASCADE,
     CONSTRAINT FK_StudentSubjects_Subjects FOREIGN KEY (SubjectId) REFERENCES dbo.Subjects (SubjectId) ON DELETE CASCADE,
-    CONSTRAINT UQ_StudentSubjects_Mapping UNIQUE (StudentId, SubjectId, AcademicYear)
+    CONSTRAINT UQ_StudentSubjects_Mapping UNIQUE (StudentId, SubjectId, AcademicYear),
+    CONSTRAINT CK_StudentSubjects_Fee CHECK (Fee IS NULL OR Fee >= 0)
 );
 GO
 
@@ -492,46 +496,137 @@ INSERT INTO dbo.StudentSubjects (StudentSubjectId, StudentId, SubjectId, Academi
 SET IDENTITY_INSERT dbo.StudentSubjects OFF;
 GO
 
-/* Syllabus for Class 8 Mathematics (SubjectId 1) */
+/* Syllabi for the subjects students are assigned to */
 SET IDENTITY_INSERT dbo.Syllabus ON;
 INSERT INTO dbo.Syllabus (SyllabusId, ClassName, SubjectId, AcademicYear, Description) VALUES
- (1, N'8', 1, N'2026-27', N'Class 8 Mathematics syllabus');
+ (1, N'8', 1, N'2026-27', N'Class 8 Mathematics syllabus'),
+ (2, N'8', 2, N'2026-27', N'Class 8 Science syllabus'),
+ (3, N'8', 3, N'2026-27', N'Class 8 English syllabus'),
+ (4, N'8', 4, N'2026-27', N'Class 8 Social Science syllabus'),
+ (5, N'9', 1, N'2026-27', N'Class 9 Mathematics syllabus'),
+ (6, N'9', 3, N'2026-27', N'Class 9 English syllabus');
 SET IDENTITY_INSERT dbo.Syllabus OFF;
 GO
 
 SET IDENTITY_INSERT dbo.SyllabusChapters ON;
 INSERT INTO dbo.SyllabusChapters (ChapterId, SyllabusId, ChapterNumber, ChapterName, DisplayOrder) VALUES
- (1, 1, 1, N'Rational Numbers',                1),
- (2, 1, 2, N'Linear Equations in One Variable',2),
- (3, 1, 3, N'Understanding Quadrilaterals',    3),
- (4, 1, 4, N'Data Handling',                   4);
+ (1,  1, 1, N'Rational Numbers',                1),
+ (2,  1, 2, N'Linear Equations in One Variable',2),
+ (3,  1, 3, N'Understanding Quadrilaterals',    3),
+ (4,  1, 4, N'Data Handling',                   4),
+ (5,  2, 1, N'Crop Production and Management',  1),
+ (6,  2, 2, N'Microorganisms: Friend and Foe',  2),
+ (7,  2, 3, N'Cell Structure and Functions',    3),
+ (8,  2, 4, N'Force and Pressure',              4),
+ (9,  2, 5, N'Light',                           5),
+ (10, 3, 1, N'The Best Christmas Present in the World', 1),
+ (11, 3, 2, N'The Ant and the Cricket (Poem)',  2),
+ (12, 3, 3, N'Grammar: Tenses',                 3),
+ (13, 3, 4, N'Writing Skills',                  4),
+ (14, 4, 1, N'From Trade to Territory',         1),
+ (15, 4, 2, N'Resources and Development',       2),
+ (16, 4, 3, N'The Indian Constitution',         3),
+ (17, 5, 1, N'Number Systems',                  1),
+ (18, 5, 2, N'Polynomials',                     2),
+ (19, 5, 3, N'Coordinate Geometry',             3),
+ (20, 5, 4, N'Linear Equations in Two Variables', 4),
+ (21, 6, 1, N'The Fun They Had',                1),
+ (22, 6, 2, N'The Road Not Taken (Poem)',       2),
+ (23, 6, 3, N'Grammar and Writing',             3);
 SET IDENTITY_INSERT dbo.SyllabusChapters OFF;
 GO
 
 SET IDENTITY_INSERT dbo.SyllabusTopics ON;
 INSERT INTO dbo.SyllabusTopics (TopicId, ChapterId, TopicName, DisplayOrder) VALUES
- (1, 1, N'Properties of rational numbers', 1),
- (2, 1, N'Operations on rational numbers', 2),
- (3, 2, N'Solving linear equations',       1),
- (4, 2, N'Word problems on equations',     2),
- (5, 3, N'Quadrilaterals and properties',  1),
- (6, 3, N'Sum of exterior angles',         2),
- (7, 4, N'Bar graphs and pie charts',      1),
- (8, 4, N'Probability basics',             2);
+ (1,  1,  N'Properties of rational numbers', 1),
+ (2,  1,  N'Operations on rational numbers', 2),
+ (3,  2,  N'Solving linear equations',       1),
+ (4,  2,  N'Word problems on equations',     2),
+ (5,  3,  N'Quadrilaterals and properties',  1),
+ (6,  3,  N'Sum of exterior angles',         2),
+ (7,  4,  N'Bar graphs and pie charts',      1),
+ (8,  4,  N'Probability basics',             2),
+ (9,  5,  N'Agricultural practices',         1),
+ (10, 5,  N'Irrigation and harvesting',      2),
+ (11, 6,  N'Useful microorganisms',          1),
+ (12, 6,  N'Harmful microorganisms and diseases', 2),
+ (13, 7,  N'The cell and its parts',         1),
+ (14, 7,  N'Plant and animal cells',         2),
+ (15, 8,  N'Force and its effects',          1),
+ (16, 8,  N'Pressure in liquids and gases',  2),
+ (17, 9,  N'Reflection and the laws of reflection', 1),
+ (18, 9,  N'The human eye',                  2),
+ (19, 10, N'Reading and comprehension',      1),
+ (20, 10, N'Character sketch',               2),
+ (21, 11, N'Recitation and explanation',     1),
+ (22, 11, N'Theme and moral',                2),
+ (23, 12, N'Present and past tense',         1),
+ (24, 12, N'Future tense',                   2),
+ (25, 13, N'Letter writing',                 1),
+ (26, 13, N'Paragraph writing',              2),
+ (27, 14, N'Advent of the British',          1),
+ (28, 14, N'Battle of Plassey and expansion',1),
+ (29, 15, N'Types of resources',             1),
+ (30, 15, N'Conservation of resources',      2),
+ (31, 16, N'Key features of the Constitution',1),
+ (32, 16, N'Fundamental rights',             2),
+ (33, 17, N'Irrational numbers',             1),
+ (34, 17, N'Real numbers and decimal expansions', 2),
+ (35, 18, N'Zeroes of a polynomial',         1),
+ (36, 18, N'Remainder theorem',              2),
+ (37, 19, N'The Cartesian plane',            1),
+ (38, 19, N'Plotting points and graphs',     2),
+ (39, 20, N'Solutions of linear equations',  1),
+ (40, 20, N'Graph of a linear equation',     2),
+ (41, 21, N'Reading and discussion',         1),
+ (42, 21, N'Question answers',               2),
+ (43, 22, N'Recitation',                     1),
+ (44, 22, N'Theme discussion',               2),
+ (45, 23, N'Subject-verb concord',           1),
+ (46, 23, N'Descriptive paragraph',          2);
 SET IDENTITY_INSERT dbo.SyllabusTopics OFF;
 GO
 
-/* Progress for Rahul (StudentId 1): Ch1 & Ch2 completed, Ch3 in progress, Ch4 not started */
+/* Progress rows: a realistic mix of Completed / InProgress / Revision / NotStarted
+   across all three active students (Rahul-8, Priya-8, Amit-9). Topics with no row
+   default to NotStarted, so only touched topics are listed. */
 SET IDENTITY_INSERT dbo.StudentTopicProgress ON;
 INSERT INTO dbo.StudentTopicProgress (ProgressId, StudentId, TopicId, Status, UpdatedBy) VALUES
- (1, 1, 1, N'Completed',  N'admin'),
- (2, 1, 2, N'Completed',  N'admin'),
- (3, 1, 3, N'Completed',  N'admin'),
- (4, 1, 4, N'Completed',  N'admin'),
- (5, 1, 5, N'InProgress', N'admin'),
- (6, 1, 6, N'NotStarted', N'admin'),
- (7, 1, 7, N'NotStarted', N'admin'),
- (8, 1, 8, N'NotStarted', N'admin');
+ (1,  1,  1, N'Completed',  N'admin'),
+ (2,  1,  2, N'Completed',  N'admin'),
+ (3,  1,  3, N'Completed',  N'admin'),
+ (4,  1,  4, N'Completed',  N'admin'),
+ (5,  1,  5, N'InProgress', N'admin'),
+ (6,  1,  6, N'NotStarted', N'admin'),
+ (7,  1,  7, N'NotStarted', N'admin'),
+ (8,  1,  8, N'NotStarted', N'admin'),
+ (9,  1,  9, N'Completed',  N'admin'),
+ (10, 1, 10, N'Completed',  N'admin'),
+ (11, 1, 11, N'Completed',  N'admin'),
+ (12, 1, 12, N'Completed',  N'admin'),
+ (13, 1, 13, N'InProgress', N'admin'),
+ (14, 1, 14, N'NotStarted', N'admin'),
+ (15, 1, 19, N'Completed',  N'admin'),
+ (16, 1, 20, N'Completed',  N'admin'),
+ (17, 1, 21, N'Completed',  N'admin'),
+ (18, 1, 22, N'InProgress', N'admin'),
+ (19, 2,  1, N'Completed',  N'admin'),
+ (20, 2,  2, N'Completed',  N'admin'),
+ (21, 2,  3, N'Completed',  N'admin'),
+ (22, 2,  4, N'InProgress', N'admin'),
+ (23, 2,  9, N'Completed',  N'admin'),
+ (24, 2, 10, N'Completed',  N'admin'),
+ (25, 2, 11, N'InProgress', N'admin'),
+ (26, 3, 33, N'Completed',  N'admin'),
+ (27, 3, 34, N'Completed',  N'admin'),
+ (28, 3, 35, N'Completed',  N'admin'),
+ (29, 3, 36, N'InProgress', N'admin'),
+ (30, 3, 41, N'Completed',  N'admin'),
+ (31, 3, 42, N'Completed',  N'admin'),
+ (32, 3, 43, N'Completed',  N'admin'),
+ (33, 3, 44, N'Revision',   N'admin'),
+ (34, 3, 45, N'InProgress', N'admin'),
+ (35, 3, 46, N'NotStarted', N'admin');
 SET IDENTITY_INSERT dbo.StudentTopicProgress OFF;
 GO
 

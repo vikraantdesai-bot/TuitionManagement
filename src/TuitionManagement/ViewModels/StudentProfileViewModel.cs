@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TuitionManagement.Helpers;
 using TuitionManagement.Models;
 using TuitionManagement.Services;
 
@@ -26,10 +27,11 @@ public partial class StudentProfileViewModel : ViewModelBase
 
     [ObservableProperty] private Student student = new();
     [ObservableProperty] private decimal outstanding;
+    [ObservableProperty] private decimal monthlyTotal;
     [ObservableProperty] private double overallProgress;
     [ObservableProperty] private string currentMonthStatus = "Pending";
 
-    public ObservableCollection<string> Subjects { get; } = new();
+    public ObservableCollection<StudentSubject> Subjects { get; } = new();
     public ObservableCollection<FeeRow> FeeHistory { get; } = new();
     public ObservableCollection<SubjectProgressSummary> SubjectProgress { get; } = new();
 
@@ -51,7 +53,10 @@ public partial class StudentProfileViewModel : ViewModelBase
 
             Subjects.Clear();
             var assigned = await _subjects.GetStudentSubjectsAsync(_studentId);
-            foreach (var a in assigned) Subjects.Add(a.Subject?.SubjectName ?? string.Empty);
+            foreach (var a in assigned) Subjects.Add(a);
+
+            // Same roll-up the fee service bills with, so the total here matches the bill.
+            MonthlyTotal = FeeRules.EffectiveMonthlyFee(assigned.Sum(a => a.EffectiveFee), s.MonthlyFee);
 
             FeeHistory.Clear();
             var history = await _fees.GetStudentHistoryAsync(_studentId);

@@ -32,7 +32,7 @@ public class FeeService : IFeeService
                 StudentId = studentId,
                 FeeMonth = month,
                 FeeYear = year,
-                ExpectedFee = student.MonthlyFee,
+                ExpectedFee = await GetExpectedMonthlyFeeAsync(student, ct),
                 PaidAmount = 0,
                 PaymentStatus = PaymentStatus.Pending,
                 CreatedDate = DateTime.UtcNow
@@ -51,16 +51,18 @@ public class FeeService : IFeeService
             .Where(f => f.FeeMonth == month && f.FeeYear == year)
             .Select(f => f.StudentId)
             .ToListAsync(ct);
+        var subjectTotals = await GetSubjectFeeTotalsAsync(ct);
 
         var created = 0;
         foreach (var s in students.Where(s => !existing.Contains(s.StudentId)))
         {
+            var subjectTotal = subjectTotals.TryGetValue(s.StudentId, out var total) ? total : 0m;
             _db.StudentFees.Add(new StudentFee
             {
                 StudentId = s.StudentId,
                 FeeMonth = month,
                 FeeYear = year,
-                ExpectedFee = s.MonthlyFee,
+                ExpectedFee = FeeRules.EffectiveMonthlyFee(subjectTotal, s.MonthlyFee),
                 PaidAmount = 0,
                 PaymentStatus = PaymentStatus.Pending,
                 CreatedDate = DateTime.UtcNow
@@ -104,7 +106,20 @@ public class FeeService : IFeeService
             };
 
         var rows = await joined.ToListAsync(ct);
-        foreach (var r in rows) r.Period = MonthName(month) + " " + year;
+        var subjectTotals = await GetSubjectFeeTotalsAsync(ct);
+        foreach (var r in rows)
+        {
+            r.Period = MonthName(month) + " " + year;
+
+            // No fee record yet: roll up the subject fees, falling back to the
+            // student's MonthlyFee that the projection already placed in ExpectedFee.
+            if (r.StudentFeeId == 0)
+            {
+                var subjectTotal = subjectTotals.TryGetValue(r.StudentId, out var total) ? total : 0m;
+                r.ExpectedFee = FeeRules.EffectiveMonthlyFee(subjectTotal, r.ExpectedFee);
+                r.Balance = r.ExpectedFee;
+            }
+        }
         return rows;
     }
 
@@ -267,6 +282,30 @@ public class FeeService : IFeeService
 
     private async Task<Student?> GetStudentAsync(int id, CancellationToken ct) =>
         await _db.Students.AsNoTracking().FirstOrDefaultAsync(s => s.StudentId == id, ct);
+
+    private async Task<decimal> GetExpectedMonthlyFeeAsync(Student student, CancellationToken ct)
+    {
+        var subjectFees = await _db.StudentSubjects.AsNoTracking()
+            .Where(ss => ss.StudentId == student.StudentId && ss.IsActive)
+            .Select(ss => ss.Fee ?? ss.Subject!.Fee)
+            .ToListAsync(ct);
+
+        return FeeRules.EffectiveMonthlyFee(subjectFees.Sum(), student.MonthlyFee);
+    }
+
+    /// <summary>Monthly fee total per student, from their active subject assignments.</summary>
+    private async Task<Dictionary<int, decimal>> GetSubjectFeeTotalsAsync(CancellationToken ct)
+    {
+        var perStudent =
+            from ss in _db.StudentSubjects.AsNoTracking()
+            where ss.IsActive
+            join sub in _db.Subjects.AsNoTracking() on ss.SubjectId equals sub.SubjectId
+            group (ss.Fee ?? sub.Fee) by ss.StudentId into g
+            select new { StudentId = g.Key, Total = g.Sum() };
+
+        var totals = await perStudent.ToListAsync(ct);
+        return totals.ToDictionary(x => x.StudentId, x => x.Total);
+    }
 
     private static FeeRow ToRow(StudentFee f, string name, string adm, string cls) => new()
     {

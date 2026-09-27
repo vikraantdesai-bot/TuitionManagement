@@ -3,16 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
              xmlns:views="clr-namespace:TuitionManagement.Views"
-             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:m="clr-namespace:TuitionManagement.Models;assembly=TuitionManagement.Shared"
              xmlns:app="clr-namespace:TuitionManagement"
              x:Class="TuitionManagement.Views.SubjectsView"
              x:DataType="vm:SubjectsViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
 
         <!-- Toolbar -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
-            <Grid ColumnDefinitions="2*,*,Auto,Auto" ColumnSpacing="12">
+            <Grid x:Name="FilterBar" ColumnDefinitions="2*,*,Auto,Auto" ColumnSpacing="12">
                 <Entry Grid.Column="0" Placeholder="Search subject or code…" Text="{Binding SearchTerm}"
                        ReturnCommand="{Binding LoadCommand}" />
                 <Picker Grid.Column="1" Title="Active" ItemsSource="{Binding ActiveFilters}" SelectedItem="{Binding ActiveFilter}" />
@@ -29,7 +29,7 @@
         <Border Grid.Row="1" Style="{StaticResource Card}" IsVisible="{Binding IsEditing}">
             <VerticalStackLayout Spacing="10">
                 <Label Text="Subject Details" Style="{StaticResource SectionHeader}" Margin="0" />
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                <Grid x:Name="EditorGrid" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                     <VerticalStackLayout Grid.Column="0">
                         <Label Text="Subject Code *" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding Draft.SubjectCode}" />
@@ -42,68 +42,79 @@
                         <Label Text="Class (optional)" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding Draft.ClassName}" />
                     </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2">
+                    <VerticalStackLayout Grid.Column="0" Grid.Row="1">
+                        <Label Text="Monthly Fee" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding Draft.Fee}" Keyboard="Numeric" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2">
                         <Label Text="Description" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding Draft.Description}" />
                     </VerticalStackLayout>
-                    <HorizontalStackLayout Grid.Column="2" Grid.Row="1" Spacing="8" VerticalOptions="End">
-                        <CheckBox IsChecked="{Binding Draft.IsActive}" />
-                        <Label Text="Active" VerticalTextAlignment="Center" />
-                    </HorizontalStackLayout>
                 </Grid>
                 <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
                        IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}" />
                 <HorizontalStackLayout Spacing="8">
-                    <Button Text="Save" Command="{Binding SaveCommand}" />
+                    <CheckBox IsChecked="{Binding Draft.IsActive}" VerticalOptions="Center" />
+                    <Label Text="Active" VerticalTextAlignment="Center" />
+                    <Button Text="Save" Command="{Binding SaveCommand}" Margin="12,0,0,0" />
                     <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelEditCommand}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Border>
 
-        <!-- Header -->
-        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,10">
-            <Grid ColumnDefinitions="*,2*,*,0.7*,1.4*" ColumnSpacing="10">
-                <Label Grid.Column="0" Text="Code" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="1" Text="Subject Name" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="3" Text="Status" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="4" Text="Actions" Style="{StaticResource TableHeader}" />
-            </Grid>
-        </Border>
+        <!-- Wide table: see WideTable.Attach. -->
+        <ScrollView x:Name="TableScroller" Grid.Row="2" Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Always">
+            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="1040">
 
-        <!-- Rows -->
-        <Grid Grid.Row="3">
-            <CollectionView ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}" SelectionMode="Single">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="m:Subject">
-                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="*,2*,*,0.7*,1.4*" ColumnSpacing="10">
-                                <Label Grid.Column="0" Text="{Binding SubjectCode}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="1" Text="{Binding SubjectName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
-                                <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="3" Text="{Binding IsActive, StringFormat='{0}'}" VerticalTextAlignment="Center" />
-                                <HorizontalStackLayout Grid.Column="4" Spacing="6" VerticalOptions="Center">
-                                    <Button Text="Edit" HeightRequest="34" FontSize="13"
-                                            Command="{Binding BindingContext.EditCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
-                                            CommandParameter="{Binding .}" />
-                                    <Button Text="Toggle" Style="{StaticResource SecondaryButton}" HeightRequest="34" FontSize="13"
-                                            Command="{Binding BindingContext.ToggleActiveCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
-                                            CommandParameter="{Binding .}" />
-                                    <Button Text="{x:Static app:Icons.Delete}" FontFamily="Icons" Style="{StaticResource DangerButton}"
-                                            HeightRequest="34" WidthRequest="40" Padding="0" FontSize="13"
-                                            Command="{Binding BindingContext.DeleteCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
-                                            CommandParameter="{Binding .}" />
-                                </HorizontalStackLayout>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-                <CollectionView.EmptyView>
-                    <Label Text="No subjects found." HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
-                </CollectionView.EmptyView>
-            </CollectionView>
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
-                               HorizontalOptions="Center" VerticalOptions="Center" />
-        </Grid>
+                <!-- Header -->
+                <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,10">
+                    <Grid ColumnDefinitions="*,2*,*,0.9*,0.7*,1.4*" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="Code" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="1" Text="Subject Name" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="3" Text="Fee / Month" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="4" Text="Status" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="5" Text="Actions" Style="{StaticResource TableHeader}" />
+                    </Grid>
+                </Border>
+
+                <!-- Rows -->
+                <Grid Grid.Row="1">
+                    <CollectionView ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}" SelectionMode="Single">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:Subject">
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,2*,*,0.9*,0.7*,1.4*" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding SubjectCode}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="1" Text="{Binding SubjectName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
+                                        <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding Fee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="4" Text="{Binding IsActive, StringFormat='{0}'}" VerticalTextAlignment="Center" />
+                                        <HorizontalStackLayout Grid.Column="5" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="Edit" HeightRequest="34" FontSize="13"
+                                                    Command="{Binding BindingContext.EditCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Text="Toggle" Style="{StaticResource SecondaryButton}" HeightRequest="34" FontSize="13"
+                                                    Command="{Binding BindingContext.ToggleActiveCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Text="{x:Static app:Icons.Delete}" FontFamily="Icons" Style="{StaticResource DangerButton}"
+                                                    HeightRequest="34" WidthRequest="40" Padding="0" FontSize="13"
+                                                    Command="{Binding BindingContext.DeleteCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
+                                                    CommandParameter="{Binding .}" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No subjects found." HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Grid>
+        </ScrollView>
     </Grid>
 </ContentView>

@@ -68,6 +68,7 @@ public partial class SubjectsViewModel : ViewModelBase
             SubjectName = subject.SubjectName,
             ClassName = subject.ClassName,
             Description = subject.Description,
+            Fee = subject.Fee,
             IsActive = subject.IsActive
         };
         ValidationMessage = null;

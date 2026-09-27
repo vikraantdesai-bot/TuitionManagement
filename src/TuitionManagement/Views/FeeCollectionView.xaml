@@ -3,23 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
              xmlns:views="clr-namespace:TuitionManagement.Views"
-             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:m="clr-namespace:TuitionManagement.Models;assembly=TuitionManagement.Shared"
              xmlns:app="clr-namespace:TuitionManagement"
              x:Class="TuitionManagement.Views.FeeCollectionView"
              x:DataType="vm:FeeCollectionViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
 
         <!-- Toolbar -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
-            <Grid ColumnDefinitions="*,120,120,2*,Auto,Auto" ColumnSpacing="12">
+            <Grid x:Name="FilterBar" ColumnDefinitions="*,120,120,Auto,Auto" ColumnSpacing="12">
                 <Entry Grid.Column="0" Placeholder="Search student…" Text="{Binding SearchTerm}"
                        ReturnCommand="{Binding LoadCommand}" />
                 <Picker Grid.Column="1" Title="Month" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
                 <Picker Grid.Column="2" Title="Year" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
-                <Label Grid.Column="3" />
-                <Button Grid.Column="4" Text="Search" Command="{Binding LoadCommand}" />
-                <Button Grid.Column="5" Text="Generate Monthly Fees" Command="{Binding GenerateCommand}">
+                <Button Grid.Column="3" Text="Search" Command="{Binding LoadCommand}" />
+                <Button Grid.Column="4" Text="Generate Monthly Fees" Command="{Binding GenerateCommand}">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.CalendarAdd}" Color="White" Size="16" />
                     </Button.ImageSource>
@@ -40,7 +39,7 @@
                         </MultiBinding>
                     </Label.Text>
                 </Label>
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                <Grid x:Name="PaymentGrid" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                     <VerticalStackLayout Grid.Column="0">
                         <Label Text="Amount *" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding PaymentAmount}" Keyboard="Numeric" />
@@ -75,49 +74,57 @@
             </VerticalStackLayout>
         </Border>
 
-        <!-- Header -->
-        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,10">
-            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,0.8*,Auto" ColumnSpacing="10">
-                <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="3" Text="Expected" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="4" Text="Paid" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="5" Text="Balance" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="6" Text="Status" Style="{StaticResource TableHeader}" />
-                <Label Grid.Column="7" Text="Action" Style="{StaticResource TableHeader}" />
-            </Grid>
-        </Border>
+        <!-- Wide table: header and rows share one horizontal scroller so columns stay aligned.
+             WidthRequest is re-fit to the viewport by WideTable.Attach. -->
+        <ScrollView x:Name="TableScroller" Grid.Row="2" Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Always">
+            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="1000">
 
-        <!-- Rows -->
-        <Grid Grid.Row="3">
-            <CollectionView ItemsSource="{Binding FeeGrid}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="m:FeeRow">
-                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,0.8*,Auto" ColumnSpacing="10">
-                                <Label Grid.Column="0" Text="{Binding StudentName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
-                                <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="3" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="4" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
-                                <Label Grid.Column="5" Text="{Binding Balance, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" FontAttributes="Bold" />
-                                <Label Grid.Column="6" Text="{Binding PaymentStatus}" VerticalTextAlignment="Center"
-                                       TextColor="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColor}}" />
-                                <Button Grid.Column="7" Text="Collect" HeightRequest="34" FontSize="13"
-                                        Command="{Binding BindingContext.OpenPaymentCommand, Source={RelativeSource AncestorType={x:Type views:FeeCollectionView}}}"
-                                        CommandParameter="{Binding .}" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-                <CollectionView.EmptyView>
-                    <Label Text="No fee records for this period. Use Generate Monthly Fees."
-                           HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
-                </CollectionView.EmptyView>
-            </CollectionView>
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
-                               HorizontalOptions="Center" VerticalOptions="Center" />
-        </Grid>
+                <!-- Header -->
+                <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,10">
+                    <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,0.8*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="3" Text="Expected" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="4" Text="Paid" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="5" Text="Balance" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="6" Text="Status" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="7" Text="Action" Style="{StaticResource TableHeader}" />
+                    </Grid>
+                </Border>
+
+                <!-- Rows -->
+                <Grid Grid.Row="1">
+                    <CollectionView ItemsSource="{Binding FeeGrid}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:FeeRow">
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,0.8*,Auto" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding StudentName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="4" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="5" Text="{Binding Balance, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" FontAttributes="Bold" />
+                                        <Label Grid.Column="6" Text="{Binding PaymentStatus}" VerticalTextAlignment="Center"
+                                               TextColor="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColor}}" />
+                                        <Button Grid.Column="7" Text="Collect" HeightRequest="34" FontSize="13"
+                                                Command="{Binding BindingContext.OpenPaymentCommand, Source={RelativeSource AncestorType={x:Type views:FeeCollectionView}}}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No fee records for this period. Use Generate Monthly Fees."
+                                   HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Grid>
+        </ScrollView>
     </Grid>
 </ContentView>

@@ -78,6 +78,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.SubjectName).HasMaxLength(100).IsRequired();
             e.Property(x => x.ClassName).HasMaxLength(30);
             e.Property(x => x.Description).HasMaxLength(500);
+            e.Property(x => x.Fee).HasColumnType("decimal(12,2)");
         });
 
         // ---- StudentSubjects ----
@@ -86,6 +87,8 @@ public class AppDbContext : DbContext
             e.ToTable("StudentSubjects");
             e.HasKey(x => x.StudentSubjectId);
             e.Property(x => x.AcademicYear).HasMaxLength(20);
+            e.Property(x => x.Fee).HasColumnType("decimal(12,2)");
+            e.Ignore(x => x.EffectiveFee);
             e.HasIndex(x => new { x.StudentId, x.SubjectId, x.AcademicYear }).IsUnique();
             e.HasOne(x => x.Student).WithMany(s => s.StudentSubjects).HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Subject).WithMany(s => s.StudentSubjects).HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);

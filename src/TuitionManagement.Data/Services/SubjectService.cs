@@ -36,6 +36,8 @@ public class SubjectService : ISubjectService
             result.AddError(nameof(subject.SubjectName), "Subject name is required.");
         if (!Validators.IsRequired(subject.SubjectCode))
             result.AddError(nameof(subject.SubjectCode), "Subject code is required.");
+        if (!Validators.IsNonNegative(subject.Fee))
+            result.AddError(nameof(subject.Fee), "Monthly fee cannot be negative.");
 
         var dupName = await _db.Subjects.AnyAsync(s => s.SubjectName == subject.SubjectName && (isNew || s.SubjectId != subject.SubjectId), ct);
         if (dupName) result.AddError(nameof(subject.SubjectName), "A subject with this name already exists.");
@@ -57,7 +59,20 @@ public class SubjectService : ISubjectService
 
     public async Task UpdateAsync(Subject subject, CancellationToken ct = default)
     {
-        _db.Subjects.Update(subject);
+        // Load-and-copy instead of _db.Subjects.Update(subject): the caller may pass a
+        // detached clone while another instance with the same key is still tracked
+        // (singleton DbContext). Update() would throw an identity conflict mid-transition
+        // and leave a Detached entry that poisons every later SaveChanges.
+        var existing = await _db.Subjects.FirstOrDefaultAsync(s => s.SubjectId == subject.SubjectId, ct);
+        if (existing is null) return;
+
+        existing.SubjectCode = subject.SubjectCode;
+        existing.SubjectName = subject.SubjectName;
+        existing.ClassName = subject.ClassName;
+        existing.Description = subject.Description;
+        existing.Fee = subject.Fee;
+        existing.IsActive = subject.IsActive;
+
         await _db.SaveChangesAsync(ct);
     }
 
@@ -84,16 +99,30 @@ public class SubjectService : ISubjectService
             .ToListAsync(ct);
 
     public Task<bool> IsAssignedAsync(int studentId, int subjectId, string? academicYear, CancellationToken ct = default) =>
-        _db.StudentSubjects.AnyAsync(ss => ss.StudentId == studentId && ss.SubjectId == subjectId && ss.AcademicYear == academicYear, ct);
+        _db.StudentSubjects.AnyAsync(ss => ss.StudentId == studentId && ss.SubjectId == subjectId &&
+                                           ss.AcademicYear == academicYear && ss.IsActive, ct);
 
-    public async Task AssignAsync(int studentId, int subjectId, string? academicYear, CancellationToken ct = default)
+    public async Task AssignAsync(int studentId, int subjectId, string? academicYear, decimal? fee = null, CancellationToken ct = default)
     {
-        if (await IsAssignedAsync(studentId, subjectId, academicYear, ct)) return;
+        var existing = await _db.StudentSubjects
+            .FirstOrDefaultAsync(ss => ss.StudentId == studentId && ss.SubjectId == subjectId && ss.AcademicYear == academicYear, ct);
+
+        if (existing is not null)
+        {
+            // Re-selecting a previously unassigned subject reactivates the mapping.
+            existing.IsActive = true;
+            existing.EndDate = null;
+            existing.Fee = fee;
+            await _db.SaveChangesAsync(ct);
+            return;
+        }
+
         _db.StudentSubjects.Add(new StudentSubject
         {
             StudentId = studentId,
             SubjectId = subjectId,
             AcademicYear = academicYear,
+            Fee = fee,
             StartDate = DateTime.UtcNow.Date,
             IsActive = true
         });
