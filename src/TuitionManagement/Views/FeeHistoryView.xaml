@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:views="clr-namespace:TuitionManagement.Views"
+             xmlns:m="clr-namespace:TuitionManagement.Models"
+             x:Class="TuitionManagement.Views.FeeHistoryView"
+             x:DataType="vm:FeeHistoryViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+
+        <!-- Filters -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
+            <Grid ColumnDefinitions="2*,Auto,*,*,*,Auto" ColumnSpacing="12">
+                <Entry Grid.Column="0" Placeholder="Search student to filter…" Text="{Binding StudentSearch}"
+                       ReturnCommand="{Binding SearchStudentCommand}" />
+                <Button Grid.Column="1" Text="Find" Style="{StaticResource SecondaryButton}" Command="{Binding SearchStudentCommand}" />
+                <Picker Grid.Column="2" Title="Mode" ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding ModeFilter}" />
+                <DatePicker Grid.Column="3" Date="{Binding FromDate}" />
+                <DatePicker Grid.Column="4" Date="{Binding ToDate}" />
+                <HorizontalStackLayout Grid.Column="5" Spacing="8">
+                    <Button Text="Apply" Command="{Binding LoadCommand}" />
+                    <Button Text="All" Style="{StaticResource SecondaryButton}" Command="{Binding ClearStudentCommand}" />
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Student matches -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="10"
+                IsVisible="{Binding StudentMatches.Count, Converter={StaticResource HasValue}, FallbackValue=False}">
+            <CollectionView ItemsSource="{Binding StudentMatches}" HeightRequest="120">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Student">
+                        <Grid Padding="6">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.SelectStudentCommand, Source={RelativeSource AncestorType={x:Type views:FeeHistoryView}}}"
+                                                      CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+                            <Label>
+                                <Label.Text>
+                                    <MultiBinding StringFormat="{}{0}  •  {1}  •  Class {2}">
+                                        <Binding Path="FullName" />
+                                        <Binding Path="AdmissionNumber" />
+                                        <Binding Path="ClassName" />
+                                    </MultiBinding>
+                                </Label.Text>
+                            </Label>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+
+        <!-- Payments -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Label Text="{Binding StudentLabel, StringFormat='Payments — {0}'}" Style="{StaticResource SectionHeader}" Margin="0" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <CollectionView ItemsSource="{Binding Payments}">
+                    <CollectionView.Header>
+                        <Grid ColumnDefinitions="*,1.4*,*,*,0.9*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                            <Label Grid.Column="0" Text="Date" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="1" Text="Receipt" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="2" Text="Student" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="3" Text="Period" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="4" Text="Amount" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="5" Text="Mode" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="6" Text="Reference" Style="{StaticResource TableHeader}" />
+                        </Grid>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:PaymentRow">
+                            <Grid ColumnDefinitions="*,1.4*,*,*,0.9*,*,*" ColumnSpacing="10" Padding="16,8">
+                                <Label Grid.Column="0" Text="{Binding PaymentDate, StringFormat='{0:dd MMM yyyy}'}" />
+                                <Label Grid.Column="1" Text="{Binding ReceiptNumber}" />
+                                <Label Grid.Column="2" Text="{Binding StudentName}" />
+                                <Label Grid.Column="3" Text="{Binding Period}" />
+                                <Label Grid.Column="4" Text="{Binding Amount, Converter={StaticResource Currency}}" />
+                                <Label Grid.Column="5" Text="{Binding PaymentMode}" />
+                                <Label Grid.Column="6" Text="{Binding TransactionReference}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label Text="No payments found." Padding="30" HorizontalOptions="Center" TextColor="{StaticResource TextSecondary}" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Monthly history -->
+        <Label Grid.Row="3" Text="Monthly Fee History" Style="{StaticResource SectionHeader}" Margin="0"
+               IsVisible="{Binding StudentId, Converter={StaticResource HasValue}, FallbackValue=False}" />
+        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="0"
+                IsVisible="{Binding StudentId, Converter={StaticResource HasValue}, FallbackValue=False}">
+            <CollectionView ItemsSource="{Binding MonthlyHistory}">
+                <CollectionView.Header>
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                        <Label Grid.Column="0" Text="Period" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="1" Text="Expected" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="2" Text="Paid" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="3" Text="Balance" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="4" Text="Status" Style="{StaticResource TableHeader}" />
+                    </Grid>
+                </CollectionView.Header>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:FeeRow">
+                        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10" Padding="16,8">
+                            <Label Grid.Column="0" Text="{Binding Period}" />
+                            <Label Grid.Column="1" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" />
+                            <Label Grid.Column="2" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" />
+                            <Label Grid.Column="3" Text="{Binding Balance, Converter={StaticResource Currency}}" />
+                            <Label Grid.Column="4" Text="{Binding PaymentStatus}"
+                                   TextColor="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColor}}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+    </Grid>
+</ContentView>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.PendingFeesView"
+             x:DataType="vm:PendingFeesViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+
+        <!-- Summary -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,2*" ColumnSpacing="16">
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Total Outstanding" Style="{StaticResource StatLabel}" />
+                    <Label Text="{Binding TotalOutstanding, Converter={StaticResource Currency}}"
+                           Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Danger}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Pending Records" Style="{StaticResource StatLabel}" />
+                    <Label Text="{Binding PendingCount}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Warning}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                    <Entry Grid.Column="0" Placeholder="Search student…" Text="{Binding SearchTerm}" ReturnCommand="{Binding LoadCommand}" />
+                    <Button Grid.Column="1" Text="Search" Command="{Binding LoadCommand}" />
+                    <Button Grid.Column="2" Text="{x:Static app:Icons.ArrowClockwise}" FontFamily="Icons" Style="{StaticResource SecondaryButton}"
+                            WidthRequest="46" Command="{Binding LoadCommand}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Header -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,10">
+            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,*,0.9*,Auto" ColumnSpacing="10">
+                <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="3" Text="Mobile" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="4" Text="Period" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="5" Text="Expected" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="6" Text="Paid" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="7" Text="Outstanding" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="8" Text="Days" Style="{StaticResource TableHeader}" />
+            </Grid>
+        </Border>
+
+        <!-- Rows -->
+        <Grid Grid.Row="2" Grid.RowSpan="2">
+            <CollectionView ItemsSource="{Binding Pending}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:PendingFeeRow">
+                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,*,*,*,0.9*,Auto" ColumnSpacing="10">
+                                <Label Grid.Column="0" Text="{Binding StudentName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="3" Text="{Binding MobileNumber}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="4" Text="{Binding Period}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="5" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="6" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="7" Text="{Binding Outstanding, Converter={StaticResource Currency}}" VerticalTextAlignment="Center"
+                                       FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                                <Border Grid.Column="8" Padding="8,3" HorizontalOptions="Start" VerticalOptions="Center"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource Warning}">
+                                    <Label Text="{Binding DaysPending}" TextColor="White" FontSize="12" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <Label Text="No outstanding fees. Everything is collected." HorizontalOptions="Center" Padding="40"
+                           TextColor="{StaticResource Success}" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentView>

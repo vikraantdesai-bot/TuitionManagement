@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollView Padding="{DynamicResource PagePadding}">
+        <VerticalStackLayout Spacing="20">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label Text="{Binding WelcomeMessage}" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="{Binding CurrentPeriod}" Style="{StaticResource StatLabel}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Refresh"
+                        Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowClockwise}"
+                                         Color="{StaticResource Primary}" Size="16" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+
+            <!-- Students -->
+            <Label Text="Students" Style="{StaticResource SectionHeader}" />
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Total Students" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.TotalStudents}" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Active" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.ActiveStudents}" Style="{StaticResource StatValue}" TextColor="{StaticResource Success}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Inactive" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.InactiveStudents}" Style="{StaticResource StatValue}" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="New Admissions" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.NewAdmissions}" Style="{StaticResource StatValue}" TextColor="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Fees -->
+            <Label Text="Current Month Fees" Style="{StaticResource SectionHeader}" />
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Expected" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.CurrentMonthExpected, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Collected" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.CurrentMonthPaid, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Success}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Pending (this month)" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.CurrentMonthPending, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Warning}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Total Outstanding" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.TotalOutstanding, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Danger}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Syllabus -->
+            <Label Text="Syllabus" Style="{StaticResource SectionHeader}" />
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Total Subjects" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.TotalSubjects}" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Completed Topics" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.CompletedTopics}" Style="{StaticResource StatValue}" TextColor="{StaticResource Success}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="In Progress" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.TopicsInProgress}" Style="{StaticResource StatValue}" TextColor="{StaticResource Warning}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Pending Topics" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Stats.TopicsPending}" Style="{StaticResource StatValue}" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Simple visualization -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Active student ratio" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <ProgressBar Progress="{Binding ActiveRatio}"
+                                 ProgressColor="{StaticResource Primary}" />
+                    <Label Style="{StaticResource StatLabel}">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}{0} of {1} students active">
+                                <Binding Path="Stats.ActiveStudents" />
+                                <Binding Path="Stats.TotalStudents" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

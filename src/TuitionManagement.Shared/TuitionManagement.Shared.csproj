@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Platform-neutral domain layer shared by the MAUI client and the HTTP API.
+    Contains entities, DTOs, validators, password hashing and the service
+    contracts. It deliberately has no EF Core, MAUI or SqlClient references so
+    it can be linked into mobile targets.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>TuitionManagement</RootNamespace>
+  </PropertyGroup>
+
+</Project>

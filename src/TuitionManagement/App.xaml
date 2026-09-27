@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:TuitionManagement.Converters"
+             x:Class="TuitionManagement.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:InverseBoolConverter x:Key="InverseBool" />
+            <conv:StringNotEmptyToBoolConverter x:Key="StringNotEmpty" />
+            <conv:HasValueToBoolConverter x:Key="HasValue" />
+            <conv:CurrencyConverter x:Key="Currency" />
+            <conv:PaymentStatusToColorConverter x:Key="PaymentStatusColor" />
+            <conv:StudentStatusToColorConverter x:Key="StudentStatusColor" />
+            <conv:TopicStatusConverter x:Key="TopicStatusConv" />
+            <conv:PercentToProgressConverter x:Key="PercentToProgress" />
+            <conv:EnumEqualsConverter x:Key="EnumEquals" />
+            <conv:ViewLocator x:Key="ViewLocator" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

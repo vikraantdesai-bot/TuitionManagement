@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+
+        <!-- Controls -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
+            <Grid ColumnDefinitions="1.4*,*,90,90,*,Auto,Auto" ColumnSpacing="12">
+                <Picker Grid.Column="0" Title="Report" ItemsSource="{Binding ReportTypes}" SelectedItem="{Binding SelectedReportType}" />
+                <Picker Grid.Column="1" Title="Class" ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding ClassFilter}" />
+                <Picker Grid.Column="2" Title="Month" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
+                <Picker Grid.Column="3" Title="Year" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
+                <Picker Grid.Column="4" Title="Status" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" />
+                <Button Grid.Column="5" Text="Run" Command="{Binding LoadCommand}" />
+                <Button Grid.Column="6" Text="Export CSV"
+                        Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowDownload}"
+                                         Color="{StaticResource Primary}" Size="16" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Label Grid.Row="1" Text="{Binding RowCount, StringFormat='{0} row(s)'}" Style="{StaticResource StatLabel}" />
+
+        <!-- Results -->
+        <Grid Grid.Row="2">
+            <!-- Student report -->
+            <Border Style="{StaticResource Card}" Padding="0"
+                    IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=Student}">
+                <CollectionView ItemsSource="{Binding StudentReport}">
+                    <CollectionView.Header>
+                        <Grid ColumnDefinitions="2*,1.2*,0.6*,*,2*,0.8*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                            <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="3" Text="Mobile" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="4" Text="Subjects" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="5" Text="Status" Style="{StaticResource TableHeader}" />
+                        </Grid>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:StudentReportRow">
+                            <Grid ColumnDefinitions="2*,1.2*,0.6*,*,2*,0.8*" ColumnSpacing="10" Padding="16,8">
+                                <Label Grid.Column="0" Text="{Binding StudentName}" />
+                                <Label Grid.Column="1" Text="{Binding AdmissionNumber}" />
+                                <Label Grid.Column="2" Text="{Binding ClassName}" />
+                                <Label Grid.Column="3" Text="{Binding MobileNumber}" />
+                                <Label Grid.Column="4" Text="{Binding Subjects}" />
+                                <Label Grid.Column="5" Text="{Binding Status}" TextColor="{Binding Status, Converter={StaticResource StudentStatusColor}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <!-- Fee report -->
+            <Border Style="{StaticResource Card}" Padding="0"
+                    IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=Fee}">
+                <CollectionView ItemsSource="{Binding FeeReport}">
+                    <CollectionView.Header>
+                        <Grid ColumnDefinitions="2*,*,*,*,*,0.9*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                            <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="1" Text="Period" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="2" Text="Expected" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="3" Text="Paid" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="4" Text="Balance" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="5" Text="Status" Style="{StaticResource TableHeader}" />
+                        </Grid>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:FeeRow">
+                            <Grid ColumnDefinitions="2*,*,*,*,*,0.9*" ColumnSpacing="10" Padding="16,8">
+                                <Label Grid.Column="0" Text="{Binding StudentName}" />
+                                <Label Grid.Column="1" Text="{Binding Period}" />
+                                <Label Grid.Column="2" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" />
+                                <Label Grid.Column="3" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" />
+                                <Label Grid.Column="4" Text="{Binding Balance, Converter={StaticResource Currency}}" />
+                                <Label Grid.Column="5" Text="{Binding PaymentStatus}" TextColor="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColor}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <!-- Outstanding report -->
+            <Border Style="{StaticResource Card}" Padding="0"
+                    IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=Outstanding}">
+                <CollectionView ItemsSource="{Binding OutstandingReport}">
+                    <CollectionView.Header>
+                        <Grid ColumnDefinitions="2*,1.4*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                            <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="2" Text="Mobile" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="3" Text="Outstanding" Style="{StaticResource TableHeader}" />
+                        </Grid>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:OutstandingReportRow">
+                            <Grid ColumnDefinitions="2*,1.4*,*,*" ColumnSpacing="10" Padding="16,8">
+                                <Label Grid.Column="0" Text="{Binding StudentName}" />
+                                <Label Grid.Column="1" Text="{Binding AdmissionNumber}" />
+                                <Label Grid.Column="2" Text="{Binding MobileNumber}" />
+                                <Label Grid.Column="3" Text="{Binding Outstanding, Converter={StaticResource Currency}}" TextColor="{StaticResource Danger}" FontAttributes="Bold" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <!-- Syllabus progress report -->
+            <Border Style="{StaticResource Card}" Padding="0"
+                    IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=SyllabusProgress}">
+                <CollectionView ItemsSource="{Binding SyllabusReport}">
+                    <CollectionView.Header>
+                        <Grid ColumnDefinitions="2*,*,0.7*,*,*,*,*,0.8*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                            <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="1" Text="Subject" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="3" Text="Total" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="4" Text="Completed" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="5" Text="In Progress" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="6" Text="Pending" Style="{StaticResource TableHeader}" />
+                            <Label Grid.Column="7" Text="%" Style="{StaticResource TableHeader}" />
+                        </Grid>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:SyllabusProgressReportRow">
+                            <Grid ColumnDefinitions="2*,*,0.7*,*,*,*,*,0.8*" ColumnSpacing="10" Padding="16,8">
+                                <Label Grid.Column="0" Text="{Binding StudentName}" />
+                                <Label Grid.Column="1" Text="{Binding SubjectName}" />
+                                <Label Grid.Column="2" Text="{Binding ClassName}" />
+                                <Label Grid.Column="3" Text="{Binding TotalTopics}" />
+                                <Label Grid.Column="4" Text="{Binding Completed}" TextColor="{StaticResource Success}" />
+                                <Label Grid.Column="5" Text="{Binding InProgress}" TextColor="{StaticResource Warning}" />
+                                <Label Grid.Column="6" Text="{Binding Pending}" />
+                                <Label Grid.Column="7" Text="{Binding ProgressPercent}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentView>

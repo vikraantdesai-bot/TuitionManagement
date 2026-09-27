@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:views="clr-namespace:TuitionManagement.Views"
+             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.StudentsView"
+             x:DataType="vm:StudentsViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
+            <Grid ColumnDefinitions="2*,*,*,Auto,Auto" ColumnSpacing="12">
+                <Entry Grid.Column="0" Placeholder="Search name, admission no, mobile, class…"
+                       Text="{Binding SearchTerm}" ReturnCommand="{Binding LoadCommand}" />
+                <Picker Grid.Column="1" Title="Status" ItemsSource="{Binding StatusOptions}"
+                        SelectedItem="{Binding StatusFilter}" />
+                <Picker Grid.Column="2" Title="Class" ItemsSource="{Binding ClassNames}"
+                        SelectedItem="{Binding ClassFilter}" />
+                <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
+                    <CheckBox IsChecked="{Binding IncludeInactive}" />
+                    <Label Text="Include inactive" VerticalTextAlignment="Center" FontSize="13" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Grid.Column="4" Spacing="8">
+                    <Button Text="Search" Command="{Binding LoadCommand}" />
+                    <Button Text="Add Student" Command="{Binding AddCommand}">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Add}" Color="White" Size="16" />
+                        </Button.ImageSource>
+                    </Button>
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Column headers -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,10">
+            <Grid ColumnDefinitions="2*,1.2*,0.5*,*,0.8*,0.8*,1.3*" ColumnSpacing="10">
+                <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="3" Text="Mobile" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="4" Text="Monthly Fee" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="5" Text="Status" Style="{StaticResource TableHeader}" />
+                <Label Grid.Column="6" Text="Actions" Style="{StaticResource TableHeader}" />
+            </Grid>
+        </Border>
+
+        <!-- Rows -->
+        <Grid Grid.Row="2">
+            <CollectionView ItemsSource="{Binding Students}" SelectedItem="{Binding SelectedStudent}" SelectionMode="Single">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Student">
+                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="2*,1.2*,0.5*,*,0.8*,0.8*,1.3*" ColumnSpacing="10">
+                                <VerticalStackLayout Grid.Column="0" Spacing="0">
+                                    <Label Text="{Binding FullName}" FontAttributes="Bold" />
+                                    <Label Text="{Binding GuardianName, StringFormat='Guardian: {0}'}" Style="{StaticResource StatLabel}" FontSize="12" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="3" Text="{Binding MobileNumber}" VerticalTextAlignment="Center" />
+                                <Label Grid.Column="4" Text="{Binding MonthlyFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                <Border Grid.Column="5" Padding="10,4" HorizontalOptions="Start" VerticalOptions="Center"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                        BackgroundColor="{Binding Status, Converter={StaticResource StudentStatusColor}}">
+                                    <Label Text="{Binding Status}" TextColor="White" FontSize="12" />
+                                </Border>
+                                <HorizontalStackLayout Grid.Column="6" Spacing="6" VerticalOptions="Center">
+                                    <Button Text="View" Style="{StaticResource SecondaryButton}" HeightRequest="34" FontSize="13"
+                                            Command="{Binding BindingContext.ViewCommand, Source={RelativeSource AncestorType={x:Type views:StudentsView}}}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Edit" HeightRequest="34" FontSize="13"
+                                            Command="{Binding BindingContext.EditCommand, Source={RelativeSource AncestorType={x:Type views:StudentsView}}}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="{x:Static app:Icons.Delete}" FontFamily="Icons" Style="{StaticResource DangerButton}"
+                                            HeightRequest="34" WidthRequest="40" Padding="0" FontSize="13"
+                                            Command="{Binding BindingContext.DeactivateCommand, Source={RelativeSource AncestorType={x:Type views:StudentsView}}}"
+                                            CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <Label Text="No students found. Adjust filters or add a new student."
+                           HorizontalOptions="Center" VerticalOptions="Center" Padding="40"
+                           TextColor="{StaticResource TextSecondary}" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentView>

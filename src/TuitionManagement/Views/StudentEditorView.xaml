@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.StudentEditorView"
+             x:DataType="vm:StudentEditorViewModel">
+
+    <ScrollView Padding="{DynamicResource PagePadding}">
+        <VerticalStackLayout Spacing="16">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="{Binding Title}" Style="{StaticResource SectionHeader}" Margin="0" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+                    <Button Text="Save" Command="{Binding SaveCommand}">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Save}" Color="White" Size="16" />
+                        </Button.ImageSource>
+                    </Button>
+                </HorizontalStackLayout>
+            </Grid>
+
+            <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
+                   IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Personal Details" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Full Name *" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.FullName}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Admission Number *" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.AdmissionNumber}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2">
+                            <Label Text="Date of Birth" Style="{StaticResource FieldLabel}" />
+                            <DatePicker Date="{Binding Student.DateOfBirth}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="0" Grid.Row="1">
+                            <Label Text="Gender" Style="{StaticResource FieldLabel}" />
+                            <Picker ItemsSource="{Binding Genders}" SelectedItem="{Binding Student.Gender}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Grid.Row="1">
+                            <Label Text="Parent / Guardian" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.GuardianName}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Grid.Row="1">
+                            <Label Text="Mobile Number *" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.MobileNumber}" Keyboard="Telephone" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="0" Grid.Row="2">
+                            <Label Text="Alternate Mobile" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.AlternateMobileNumber}" Keyboard="Telephone" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Grid.Row="2">
+                            <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.Email}" Keyboard="Email" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Grid.Row="2">
+                            <Label Text="School Name" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.SchoolName}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="3">
+                            <Label Text="Address" Style="{StaticResource FieldLabel}" />
+                            <Editor Text="{Binding Student.Address}" HeightRequest="70" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Academic Details" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Class / Grade *" Style="{StaticResource FieldLabel}" />
+                            <Picker ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding Student.ClassName}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Academic Year" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.AcademicYear}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2">
+                            <Label Text="Admission Date" Style="{StaticResource FieldLabel}" />
+                            <DatePicker Date="{Binding Student.AdmissionDate}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="3">
+                            <Label Text="Monthly Fee" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.MonthlyFee}" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="0" Grid.Row="1">
+                            <Label Text="Status" Style="{StaticResource FieldLabel}" />
+                            <Picker ItemsSource="{Binding Statuses}" SelectedItem="{Binding Student.Status}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="3">
+                            <Label Text="Remarks" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Student.Remarks}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Subjects" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="Select the subjects this student is enrolled in." Style="{StaticResource StatLabel}" />
+                    <CollectionView ItemsSource="{Binding SubjectOptions}" HeightRequest="200">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical" Span="3" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SubjectOption">
+                                <HorizontalStackLayout Spacing="8" Padding="4">
+                                    <CheckBox IsChecked="{Binding IsSelected}" />
+                                    <Label Text="{Binding Display}" VerticalTextAlignment="Center" />
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

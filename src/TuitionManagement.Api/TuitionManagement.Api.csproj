@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TuitionManagement.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reuses the very same EF Core services the Windows desktop app runs, so the
+         API and the desktop cannot answer a query differently. -->
+    <ProjectReference Include="..\TuitionManagement.Data\TuitionManagement.Data.csproj" />
+    <ProjectReference Include="..\TuitionManagement.Shared\TuitionManagement.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

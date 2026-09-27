@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:views="clr-namespace:TuitionManagement.Views"
+             xmlns:m="clr-namespace:TuitionManagement.Models"
+             x:Class="TuitionManagement.Views.StudentSyllabusView"
+             x:DataType="vm:StudentSyllabusViewModel">
+
+    <Grid RowDefinitions="Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+
+        <!-- Student picker -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
+            <Grid ColumnDefinitions="2*,Auto,2*,*" ColumnSpacing="12">
+                <Entry Grid.Column="0" Placeholder="Search student…" Text="{Binding StudentSearch}" ReturnCommand="{Binding SearchStudentCommand}" />
+                <Button Grid.Column="1" Text="Find" Style="{StaticResource SecondaryButton}" Command="{Binding SearchStudentCommand}" />
+                <Picker Grid.Column="2" Title="Select student" ItemsSource="{Binding StudentMatches}"
+                        ItemDisplayBinding="{Binding FullName}" SelectedItem="{Binding SelectedStudent}" />
+                <Border Grid.Column="3" Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="{StaticResource AppBackground}">
+                    <Label VerticalTextAlignment="Center" HorizontalTextAlignment="Center">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}Overall {0}%  ({1}/{2})">
+                                <Binding Path="OverallProgress" />
+                                <Binding Path="CompletedTopics" />
+                                <Binding Path="TotalTopics" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="280,*" ColumnSpacing="16">
+
+            <!-- Subject progress list -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
+                <CollectionView ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}" SelectionMode="Single">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:SubjectProgressSummary">
+                            <VerticalStackLayout Padding="14,10" Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0" Text="{Binding SubjectName}" FontAttributes="Bold" />
+                                    <Label Grid.Column="1" Text="{Binding ProgressPercent, StringFormat='{0}%'}" TextColor="{StaticResource Primary}" />
+                                </Grid>
+                                <ProgressBar Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
+                                             ProgressColor="{StaticResource Primary}" />
+                                <Label Style="{StaticResource StatLabel}" FontSize="11">
+                                    <Label.Text>
+                                        <MultiBinding StringFormat="{}Completed {0} • In progress {1} • Pending {2} of {3}">
+                                            <Binding Path="Completed" />
+                                            <Binding Path="InProgress" />
+                                            <Binding Path="Pending" />
+                                            <Binding Path="TotalTopics" />
+                                        </MultiBinding>
+                                    </Label.Text>
+                                </Label>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label Text="Select a student to view syllabus progress." Padding="20" TextColor="{StaticResource TextSecondary}" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Border>
+
+            <!-- Chapter / topic tree -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0">
+                <CollectionView ItemsSource="{Binding Chapters}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChapterRow">
+                            <VerticalStackLayout Padding="14,10" Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0" FontAttributes="Bold" FontSize="16">
+                                        <Label.Text>
+                                            <MultiBinding StringFormat="{}Chapter {0}: {1}">
+                                                <Binding Path="ChapterNumber" />
+                                                <Binding Path="ChapterName" />
+                                            </MultiBinding>
+                                        </Label.Text>
+                                    </Label>
+                                    <Label Grid.Column="1" Text="{Binding ProgressPercent, StringFormat='{0}%'}"
+                                           TextColor="{StaticResource Primary}" VerticalTextAlignment="Center" />
+                                </Grid>
+
+                                <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Topics}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TopicRow">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,180" ColumnSpacing="10" Padding="8,2">
+                                                <Label Grid.Column="0" Text="{Binding Status, Converter={StaticResource TopicStatusConv}, ConverterParameter=icon}"
+                                                       FontFamily="Icons"
+                                                       TextColor="{Binding Status, Converter={StaticResource TopicStatusConv}, ConverterParameter=color}"
+                                                       VerticalTextAlignment="Center" />
+                                                <Label Grid.Column="1" Text="{Binding TopicName}" VerticalTextAlignment="Center" />
+                                                <Label Grid.Column="2" Text="{Binding Status}" VerticalTextAlignment="Center"
+                                                       TextColor="{Binding Status, Converter={StaticResource TopicStatusConv}, ConverterParameter=color}" />
+                                                <Picker Grid.Column="3" ItemsSource="{Binding BindingContext.StatusOptions, Source={RelativeSource AncestorType={x:Type views:StudentSyllabusView}}}"
+                                                        SelectedItem="{Binding Status}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label Text="Select a subject to view and update topic status." Padding="20" TextColor="{StaticResource TextSecondary}" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Border>
+        </Grid>
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                           HorizontalOptions="Center" VerticalOptions="Center" Grid.Row="1" />
+    </Grid>
+</ContentView>

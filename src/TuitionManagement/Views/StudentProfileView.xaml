@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:m="clr-namespace:TuitionManagement.Models"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.StudentProfileView"
+             x:DataType="vm:StudentProfileViewModel">
+
+    <ScrollView Padding="{DynamicResource PagePadding}">
+        <VerticalStackLayout Spacing="16">
+
+            <!-- Header card -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0" WidthRequest="72" HeightRequest="72" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 36" BackgroundColor="{StaticResource Primary}" VerticalOptions="Center">
+                        <Label Text="{x:Static app:Icons.Person}" FontFamily="Icons" TextColor="White"
+                               FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                        <Label Text="{Binding Student.FullName}" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <Label Style="{StaticResource StatLabel}">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0}  •  Class {1}  •  {2}">
+                                    <Binding Path="Student.AdmissionNumber" />
+                                    <Binding Path="Student.ClassName" />
+                                    <Binding Path="Student.MobileNumber" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                    </VerticalStackLayout>
+                    <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
+                        <Button Text="Back" Style="{StaticResource SecondaryButton}" Command="{Binding BackCommand}" />
+                        <Button Text="Edit" Command="{Binding EditCommand}" />
+                        <Button Text="Fees" Command="{Binding ViewFeesCommand}" />
+                        <Button Text="Syllabus" Command="{Binding ViewSyllabusCommand}" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                <!-- Personal -->
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Personal Details" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <Label Text="{Binding Student.GuardianName, StringFormat='Guardian: {0}'}" />
+                        <Label Text="{Binding Student.Email, StringFormat='Email: {0}'}" />
+                        <Label Text="{Binding Student.SchoolName, StringFormat='School: {0}'}" />
+                        <Label Text="{Binding Student.Address}" MaxLines="3" Style="{StaticResource StatLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Academic + Subjects -->
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Subjects" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <CollectionView ItemsSource="{Binding Subjects}" HeightRequest="140">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Label Text="{Binding ., StringFormat='•  {0}'}" Padding="0,2" />
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                            <CollectionView.EmptyView>
+                                <Label Text="No subjects assigned." Style="{StaticResource StatLabel}" />
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Fee status -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Fee Status" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <Label Text="{Binding CurrentMonthStatus, StringFormat='Current month: {0}'}" />
+                        <Label Text="Outstanding" Style="{StaticResource StatLabel}" />
+                        <Label Text="{Binding Outstanding, Converter={StaticResource Currency}}"
+                               Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Danger}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Syllabus progress -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="Syllabus Progress" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <Label Grid.Column="1" Text="{Binding OverallProgress, StringFormat='Overall: {0}%'}"
+                               FontAttributes="Bold" VerticalTextAlignment="Center" />
+                    </Grid>
+                    <CollectionView ItemsSource="{Binding SubjectProgress}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:SubjectProgressSummary">
+                                <Grid ColumnDefinitions="180,*,120" ColumnSpacing="12" Padding="0,4">
+                                    <Label Grid.Column="0" Text="{Binding SubjectName}" VerticalTextAlignment="Center" />
+                                    <ProgressBar Grid.Column="1" Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
+                                                 ProgressColor="{StaticResource Primary}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding ProgressPercent, StringFormat='{0}%'}"
+                                           HorizontalTextAlignment="End" VerticalTextAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No syllabus progress recorded yet." Style="{StaticResource StatLabel}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Fee history preview -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Recent Fees" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <CollectionView ItemsSource="{Binding FeeHistory}" HeightRequest="180">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:FeeRow">
+                                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10" Padding="0,4">
+                                    <Label Grid.Column="0" Text="{Binding Period}" />
+                                    <Label Grid.Column="1" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" />
+                                    <Label Grid.Column="2" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" />
+                                    <Label Grid.Column="3" Text="{Binding Balance, Converter={StaticResource Currency}}" />
+                                    <Label Grid.Column="4" Text="{Binding PaymentStatus}"
+                                           TextColor="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColor}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>
