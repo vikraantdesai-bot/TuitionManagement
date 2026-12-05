@@ -1,0 +1,7 @@
+<!-- Copy to signing.local.props (same folder) and fill in the keystore password.
+     signing.local.props is git-ignored: never commit it. -->
+<Project>
+  <PropertyGroup>
+    <VeersKeystorePassword>your-keystore-password</VeersKeystorePassword>
+  </PropertyGroup>
+</Project>

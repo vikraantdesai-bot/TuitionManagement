@@ -13,12 +13,15 @@ public partial class DashboardViewModel : ViewModelBase
     private readonly IDashboardService _dashboard;
     private readonly IStudentService _students;
     private readonly ISessionService _session;
+    private readonly IAppNavigation _nav;
 
-    public DashboardViewModel(IDashboardService dashboard, IStudentService students, ISessionService session)
+    public DashboardViewModel(IDashboardService dashboard, IStudentService students, ISessionService session,
+        IAppNavigation nav)
     {
         _dashboard = dashboard;
         _students = students;
         _session = session;
+        _nav = nav;
         Title = "Dashboard";
     }
 
@@ -80,9 +83,22 @@ public partial class DashboardViewModel : ViewModelBase
     public double ActiveRatio => Stats.TotalStudents == 0 ? 0 :
         (double)Stats.ActiveStudents / Stats.TotalStudents;
 
+    public double CollectionRatio => Stats.CurrentMonthExpected <= 0 ? 0 :
+        Math.Clamp((double)(Stats.CurrentMonthPaid / Stats.CurrentMonthExpected), 0, 1);
+
+    public string CollectionPercent => $"{Math.Round(CollectionRatio * 100, 0)}%";
+
     partial void OnStatsChanged(DashboardStats value)
     {
         OnPropertyChanged(nameof(ActivePercent));
         OnPropertyChanged(nameof(ActiveRatio));
+        OnPropertyChanged(nameof(CollectionRatio));
+        OnPropertyChanged(nameof(CollectionPercent));
     }
+
+    // Quick actions: the everyday tasks, one click from the dashboard.
+    [RelayCommand] private void CollectFee() => _nav.ShowFeeCollection();
+    [RelayCommand] private void NewAdmission() => _nav.ShowRegistration();
+    [RelayCommand] private void MarkAttendance() => _nav.ShowAttendance();
+    [RelayCommand] private void PendingFees() => _nav.ShowPendingFees();
 }

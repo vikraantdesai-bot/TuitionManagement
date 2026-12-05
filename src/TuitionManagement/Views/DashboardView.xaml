@@ -7,52 +7,111 @@
              x:DataType="vm:DashboardViewModel">
 
     <ScrollView Padding="{DynamicResource PagePadding}">
-        <VerticalStackLayout Spacing="22">
+        <VerticalStackLayout Spacing="20">
 
-            <!-- Hero header -->
-            <Border StrokeThickness="0" StrokeShape="RoundRectangle 16"
-                    BackgroundColor="{StaticResource Primary}" Padding="24,20">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                    <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
-                        <Label Text="{Binding WelcomeMessage}" TextColor="White"
-                               FontSize="24" FontAttributes="Bold" />
-                        <Label Text="{Binding CurrentPeriod}" TextColor="#F7E7C6" FontSize="14" />
-                    </VerticalStackLayout>
-                    <Button Grid.Column="1" Text="Refresh" VerticalOptions="Center"
-                            BackgroundColor="{StaticResource Accent}" TextColor="{StaticResource AccentText}"
-                            BorderColor="Transparent" BorderWidth="0" CornerRadius="10"
-                            HeightRequest="44" Padding="18,0" FontSize="14"
-                            Command="{Binding LoadCommand}">
+            <!-- Greeting -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding WelcomeMessage}" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{Binding CurrentPeriod, StringFormat='Here is how {0} is going.'}"
+                           Style="{StaticResource PageSubtitle}" />
+                </VerticalStackLayout>
+                <Grid Grid.Column="1" VerticalOptions="Center">
+                    <Button Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowClockwise}"
-                                             Color="{StaticResource AccentText}" Size="16" />
+                                             Color="{StaticResource TextPrimary}" Size="16" />
                         </Button.ImageSource>
                     </Button>
                 </Grid>
-            </Border>
+            </Grid>
+
+            <!-- Quick actions -->
+            <Grid x:Name="QuickTiles" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Style="{StaticResource ActionTile}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CollectFeeCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource Primary}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Money}" FontSize="20" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                            <Label Text="Collect Fee" FontAttributes="Bold" />
+                            <Label Text="Record a payment" Style="{StaticResource StatLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource ActionTile}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding NewAdmissionCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource Success}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Add}" FontSize="20" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                            <Label Text="New Admission" FontAttributes="Bold" />
+                            <Label Text="Register a student" Style="{StaticResource StatLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource ActionTile}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding MarkAttendanceCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadge}" BackgroundColor="#7C3AED">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Checkmark}" FontSize="20" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                            <Label Text="Attendance" FontAttributes="Bold" />
+                            <Label Text="Mark today's class" Style="{StaticResource StatLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource ActionTile}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding PendingFeesCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource Warning}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Hourglass}" FontSize="20" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                            <Label Text="Pending Fees" FontAttributes="Bold" />
+                            <Label Text="Follow up and remind" Style="{StaticResource StatLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </Grid>
 
             <!-- Birthday banner -->
-            <Border IsVisible="{Binding HasBirthdays}" StrokeThickness="0" StrokeShape="RoundRectangle 16"
-                    BackgroundColor="{StaticResource WarningSoft}" Padding="20,14">
-                <VerticalStackLayout Spacing="8">
+            <Border IsVisible="{Binding HasBirthdays}" Style="{StaticResource Card}"
+                    BackgroundColor="{StaticResource AccentSoft}" Stroke="#F3DE9C" Padding="18,14">
+                <VerticalStackLayout Spacing="10">
                     <HorizontalStackLayout Spacing="8">
                         <Label FontFamily="Icons" Text="{x:Static app:Icons.CalendarAdd}" FontSize="18"
-                               TextColor="{StaticResource Warning}" VerticalTextAlignment="Center" />
+                               TextColor="{StaticResource AccentDeep}" VerticalTextAlignment="Center" />
                         <Label Text="Birthdays this week" FontAttributes="Bold" FontSize="15"
-                               TextColor="{StaticResource Warning}" VerticalTextAlignment="Center" />
+                               TextColor="{StaticResource AccentDeep}" VerticalTextAlignment="Center" />
                     </HorizontalStackLayout>
-                    <CollectionView ItemsSource="{Binding Birthdays}" HeightRequest="64">
+                    <CollectionView ItemsSource="{Binding Birthdays}" HeightRequest="44">
                         <CollectionView.ItemsLayout>
                             <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
                         </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="vm:BirthdayRow">
-                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 20"
                                         BackgroundColor="White" Padding="14,8">
                                     <HorizontalStackLayout Spacing="8">
                                         <Label Text="{Binding FullName}" FontAttributes="Bold" VerticalTextAlignment="Center" />
                                         <Label Text="{Binding When}" FontSize="12" VerticalTextAlignment="Center"
-                                               TextColor="{StaticResource Warning}" />
+                                               TextColor="{StaticResource AccentDeep}" />
                                     </HorizontalStackLayout>
                                 </Border>
                             </DataTemplate>
@@ -61,108 +120,143 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Students -->
-            <Label Text="Students" Style="{StaticResource SectionHeader}" />
-            <Grid x:Name="StudentStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
-                <Border Grid.Column="0" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource PrimarySoft}">
-                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Person}" FontSize="20"
-                                   TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Total Students" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.TotalStudents}" Style="{StaticResource StatValue}" FontSize="24" />
-                        </VerticalStackLayout>
-                    </Grid>
+            <!-- Progress: fee collection and active students -->
+            <Grid x:Name="ProgressRow" ColumnDefinitions="*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Fees collected this month" Style="{StaticResource StatLabel}" />
+                                <Label Text="{Binding Stats.CurrentMonthPaid, Converter={StaticResource Currency}}"
+                                       Style="{StaticResource StatValue}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding CollectionPercent}" FontSize="22" FontAttributes="Bold"
+                                   TextColor="{StaticResource Success}" VerticalTextAlignment="Center" />
+                        </Grid>
+                        <ProgressBar Progress="{Binding CollectionRatio}" ProgressColor="{StaticResource Success}" />
+                        <Label Style="{StaticResource StatLabel}" FontSize="12"
+                               Text="{Binding Stats.CurrentMonthExpected, Converter={StaticResource Currency}, StringFormat='of {0} expected'}" />
+                    </VerticalStackLayout>
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SuccessSoft}">
-                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Checkmark}" FontSize="20"
-                                   TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Active" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.ActiveStudents}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Success}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SurfaceAlt}">
-                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Circle}" FontSize="20"
-                                   TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Inactive" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.InactiveStudents}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource TextSecondary}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-                <Border Grid.Column="3" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource AccentSoft}">
-                            <Label FontFamily="Icons" Text="{x:Static app:Icons.CalendarAdd}" FontSize="20"
-                                   TextColor="{StaticResource AccentDeep}" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="New Admissions" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.NewAdmissions}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Primary}" />
-                        </VerticalStackLayout>
-                    </Grid>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Active students" Style="{StaticResource StatLabel}" />
+                                <Label Text="{Binding Stats.ActiveStudents}" Style="{StaticResource StatValue}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding ActivePercent, StringFormat='{0}%'}" FontSize="22"
+                                   FontAttributes="Bold" TextColor="{StaticResource Primary}" VerticalTextAlignment="Center" />
+                        </Grid>
+                        <ProgressBar Progress="{Binding ActiveRatio}" />
+                        <Label Style="{StaticResource StatLabel}" FontSize="12"
+                               Text="{Binding Stats.TotalStudents, StringFormat='of {0} students on record'}" />
+                    </VerticalStackLayout>
                 </Border>
             </Grid>
 
             <!-- Fees -->
-            <Label Text="Current Month Fees" Style="{StaticResource SectionHeader}" />
+            <Label Text="Fees" Style="{StaticResource SectionHeader}" />
             <Grid x:Name="FeeStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
                 <Border Grid.Column="0" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource PrimarySoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Expected this month" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.CurrentMonthExpected, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="20" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource PrimarySoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Money}" FontSize="20"
                                    TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Expected" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.CurrentMonthExpected, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SuccessSoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Collected" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.CurrentMonthPaid, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="20" TextColor="{StaticResource Success}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SuccessSoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Checkmark}" FontSize="20"
                                    TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Collected" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.CurrentMonthPaid, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Success}" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource WarningSoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Pending this month" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.CurrentMonthPending, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="20" TextColor="{StaticResource Warning}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource WarningSoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Hourglass}" FontSize="20"
                                    TextColor="{StaticResource Warning}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Pending (this month)" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.CurrentMonthPending, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Warning}" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
                 <Border Grid.Column="3" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource DangerSoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Total outstanding" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.TotalOutstanding, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="20" TextColor="{StaticResource Danger}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource DangerSoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.History}" FontSize="20"
                                    TextColor="{StaticResource Danger}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Total Outstanding" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.TotalOutstanding, Converter={StaticResource Currency}}" Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Danger}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Students -->
+            <Label Text="Students" Style="{StaticResource SectionHeader}" />
+            <Grid x:Name="StudentStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Style="{StaticResource StatCard}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Total students" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.TotalStudents}" Style="{StaticResource StatValue}" />
                         </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource PrimarySoft}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Person}" FontSize="20"
+                                   TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource StatCard}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Active" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.ActiveStudents}" Style="{StaticResource StatValue}" TextColor="{StaticResource Success}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SuccessSoft}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Checkmark}" FontSize="20"
+                                   TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource StatCard}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Inactive" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.InactiveStudents}" Style="{StaticResource StatValue}" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SurfaceAlt}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.Circle}" FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource StatCard}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="New admissions" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.NewAdmissions}" Style="{StaticResource StatValue}" TextColor="{StaticResource Primary}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource AccentSoft}">
+                            <Label FontFamily="Icons" Text="{x:Static app:Icons.CalendarAdd}" FontSize="20"
+                                   TextColor="{StaticResource AccentDeep}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>
@@ -171,73 +265,56 @@
             <Label Text="Syllabus" Style="{StaticResource SectionHeader}" />
             <Grid x:Name="SyllabusStats" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
                 <Border Grid.Column="0" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource PrimarySoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Subjects" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.TotalSubjects}" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource PrimarySoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Book}" FontSize="20"
                                    TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Total Subjects" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.TotalSubjects}" Style="{StaticResource StatValue}" FontSize="24" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SuccessSoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Topics completed" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.CompletedTopics}" Style="{StaticResource StatValue}" TextColor="{StaticResource Success}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SuccessSoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Checkmark}" FontSize="20"
                                    TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Completed Topics" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.CompletedTopics}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Success}" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource WarningSoft}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="In progress" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.TopicsInProgress}" Style="{StaticResource StatValue}" TextColor="{StaticResource Warning}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource WarningSoft}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Play}" FontSize="20"
                                    TextColor="{StaticResource Warning}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="In Progress" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.TopicsInProgress}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Warning}" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
                 <Border Grid.Column="3" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SurfaceAlt}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Not started" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding Stats.TopicsPending}" Style="{StaticResource StatValue}" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource SurfaceAlt}">
                             <Label FontFamily="Icons" Text="{x:Static app:Icons.Circle}" FontSize="20"
                                    TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Pending Topics" Style="{StaticResource StatLabel}" />
-                            <Label Text="{Binding Stats.TopicsPending}" Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource TextSecondary}" />
-                        </VerticalStackLayout>
                     </Grid>
                 </Border>
             </Grid>
 
-            <!-- Active ratio -->
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Active student ratio" Style="{StaticResource SectionHeader}" Margin="0" />
-                    <ProgressBar Progress="{Binding ActiveRatio}"
-                                 ProgressColor="{StaticResource Primary}" />
-                    <Label Style="{StaticResource StatLabel}">
-                        <Label.Text>
-                            <MultiBinding StringFormat="{}{0} of {1} students active">
-                                <Binding Path="Stats.ActiveStudents" />
-                                <Binding Path="Stats.TotalStudents" />
-                            </MultiBinding>
-                        </Label.Text>
-                    </Label>
-                </VerticalStackLayout>
-            </Border>
-
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentView>

@@ -39,14 +39,28 @@
 
   <!-- Release Android builds are signed with the Veers Academy keystore so sideloaded APKs carry a
        consistent release certificate (installs cleanly; debug-signed APKs get blocked by Play Protect).
-       Keep veers-academy.keystore and its password safe — losing them means no APK updates. -->
+       Keep veers-academy.keystore and its password safe — losing them means no APK updates.
+       Neither is committed: the keystore sits next to this file and the password comes from
+       signing.local.props (see signing.local.props.example) or the VEERS_KEYSTORE_PASSWORD
+       environment variable. -->
+  <Import Project="signing.local.props" Condition="Exists('$(MSBuildThisFileDirectory)signing.local.props')" />
+  <PropertyGroup>
+    <VeersKeystorePassword Condition="'$(VeersKeystorePassword)' == ''">$(VEERS_KEYSTORE_PASSWORD)</VeersKeystorePassword>
+  </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release'">
     <AndroidKeyStore>True</AndroidKeyStore>
     <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)veers-academy.keystore</AndroidSigningKeyStore>
     <AndroidSigningKeyAlias>veersacademy</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>VeersAcademy@2026</AndroidSigningKeyPass>
-    <AndroidSigningStorePass>VeersAcademy@2026</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>$(VeersKeystorePassword)</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>$(VeersKeystorePassword)</AndroidSigningStorePass>
   </PropertyGroup>
+  <Target Name="CheckVeersSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage"
+          Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release'">
+    <Error Condition="!Exists('$(AndroidSigningKeyStore)')"
+           Text="Release signing: veers-academy.keystore not found next to TuitionManagement.csproj. Copy it there from your safe backup." />
+    <Error Condition="'$(VeersKeystorePassword)' == ''"
+           Text="Release signing: no keystore password. Create signing.local.props from signing.local.props.example, or set VEERS_KEYSTORE_PASSWORD." />
+  </Target>
 
   <ItemGroup>
     <!-- App Icon -->
