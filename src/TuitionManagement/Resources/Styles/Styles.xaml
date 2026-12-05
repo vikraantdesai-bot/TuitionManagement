@@ -105,6 +105,32 @@
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
         <Setter Property="Padding" Value="20" />
+        <!-- Soft lift off the gray canvas -->
+        <Setter Property="Shadow">
+            <Shadow Brush="#0F172A" Offset="0,2" Radius="10" Opacity="0.06" />
+        </Setter>
+    </Style>
+
+    <!-- Table inside a card: rows are plain grids separated by Divider lines. -->
+    <Style x:Key="TableHeaderRow" TargetType="Grid">
+        <Setter Property="Padding" Value="20,12" />
+        <Setter Property="ColumnSpacing" Value="10" />
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
+    </Style>
+
+    <Style x:Key="TableRow" TargetType="Grid">
+        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="ColumnSpacing" Value="10" />
+        <Setter Property="MinimumHeightRequest" Value="52" />
+    </Style>
+
+    <!-- Informational strip (tips, reminders) -->
+    <Style x:Key="InfoBanner" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+        <Setter Property="Stroke" Value="#D6E2FF" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="16,10" />
     </Style>
 
     <Style x:Key="StatCard" TargetType="Border" BasedOn="{StaticResource Card}">

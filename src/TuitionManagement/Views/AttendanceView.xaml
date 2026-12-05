@@ -32,7 +32,7 @@
         </Border>
 
         <!-- Running tally -->
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,10">
+        <Border Grid.Row="1" Style="{StaticResource InfoBanner}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <Label Grid.Column="0" Text="{Binding Summary}" Style="{StaticResource StatLabel}"
                        VerticalTextAlignment="Center" />
@@ -43,26 +43,25 @@
 
         <!-- Register. Held at a design width and scrolled horizontally on narrow screens,
              like every other table in the console. -->
-        <ScrollView x:Name="TableScroller" Grid.Row="2" Orientation="Horizontal"
-                    HorizontalScrollBarVisibility="Always">
-            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="900">
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+        <ScrollView x:Name="TableScroller" Orientation="Horizontal" HorizontalScrollBarVisibility="Default">
+            <Grid x:Name="TableHost" RowDefinitions="Auto,Auto,*" WidthRequest="900">
 
-                <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,10">
-                    <Grid ColumnDefinitions="200,120,55,195,*" ColumnSpacing="10">
+                <Grid Grid.Row="0" Style="{StaticResource TableHeaderRow}" ColumnDefinitions="200,120,55,195,*">
                         <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="3" Text="Mark" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="4" Text="Leave note" Style="{StaticResource TableHeader}" />
                     </Grid>
-                </Border>
+                <BoxView Grid.Row="1" Style="{StaticResource Divider}" />
 
-                <Grid Grid.Row="1">
+                <Grid Grid.Row="2">
                     <CollectionView ItemsSource="{Binding Register}">
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="vm:AttendanceItem">
-                                <Border Style="{StaticResource Card}" Padding="16,8" Margin="0,0,0,8">
-                                    <Grid ColumnDefinitions="200,120,55,195,*" ColumnSpacing="10">
+                                <Grid RowDefinitions="*,Auto">
+                                    <Grid Style="{StaticResource TableRow}" ColumnDefinitions="200,120,55,195,*">
                                         <Label Grid.Column="0" Text="{Binding StudentName}" FontAttributes="Bold"
                                                VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
                                         <Label Grid.Column="1" Text="{Binding AdmissionNumber}"
@@ -70,23 +69,23 @@
                                         <Label Grid.Column="2" Text="{Binding ClassName}"
                                                VerticalTextAlignment="Center" />
                                         <HorizontalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center">
-                                            <Button Text="P" WidthRequest="44" HeightRequest="32" FontSize="12"
-                                                    MinimumWidthRequest="44"
+                                            <Button Text="P" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Present"
+                                                    MinimumWidthRequest="40"
                                                     BackgroundColor="{StaticResource Success}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Present}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Present" />
-                                            <Button Text="A" WidthRequest="44" HeightRequest="32" FontSize="12"
-                                                    MinimumWidthRequest="44"
+                                            <Button Text="A" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Absent"
+                                                    MinimumWidthRequest="40"
                                                     BackgroundColor="{StaticResource Danger}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Absent}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Absent" />
-                                            <Button Text="L" WidthRequest="44" HeightRequest="32" FontSize="12"
-                                                    MinimumWidthRequest="44"
+                                            <Button Text="L" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Late"
+                                                    MinimumWidthRequest="40"
                                                     BackgroundColor="{StaticResource Warning}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Late}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Late" />
-                                            <Button Text="V" WidthRequest="44" HeightRequest="32" FontSize="12"
-                                                    MinimumWidthRequest="44"
+                                            <Button Text="V" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Leave"
+                                                    MinimumWidthRequest="40"
                                                     BackgroundColor="{StaticResource Primary}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Leave}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Leave" />
@@ -95,12 +94,15 @@
                                                Text="{Binding Note}"
                                                IsVisible="{Binding Status, Converter={StaticResource EnumEquals}, ConverterParameter=Leave}" />
                                     </Grid>
-                                </Border>
+                                    <BoxView Grid.Row="1" Style="{StaticResource Divider}" />
+                                </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                         <CollectionView.EmptyView>
-                            <Label Text="No active students to mark for this day."
-                                   HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
+                            <VerticalStackLayout HorizontalOptions="Center" Padding="40" Spacing="6">
+                                <Label Text="No active students to mark" FontAttributes="Bold" HorizontalOptions="Center" />
+                                <Label Text="Pick another class or date above." Style="{StaticResource StatLabel}" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
                         </CollectionView.EmptyView>
                     </CollectionView>
                     <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
@@ -109,5 +111,6 @@
                 </Grid>
             </Grid>
         </ScrollView>
+        </Border>
     </Grid>
 </ContentView>
