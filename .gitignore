@@ -364,3 +364,7 @@ FodyWeavers.xsd
 # API installer build output
 installer/Api/publish/
 installer/Api/Output/
+
+# Release builds, packages and database dumps: kept locally, never committed
+deploy/
+Database/*LiveBackup*.sql

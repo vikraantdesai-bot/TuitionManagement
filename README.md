@@ -193,15 +193,17 @@ API as the **`VeersAcademyApi`** Windows service (delayed auto-start, restarts i
 
 **Updating:** bump `<Version>` in `TuitionManagement.Api.csproj`, rebuild the setup and run it on
 the server, or silently with `VeersAcademyApi-Setup-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES`.
-The setup stops the service, replaces the program files and starts the service again. It keeps the
+The wizard shows the database and port pages filled in with the current settings, so you can confirm
+or change them (a silent update leaves them as they are). The setup stops the service, replaces the
+program files and starts the service again. It keeps the
 folder, `appsettings.Production.json`, `jwt-signing.key` and `Backups`. Running an older setup over
 a newer install asks before it downgrades.
 
 **Migrating a manual install:** if a `VeersAcademyApi` service already runs from another folder
 (e.g. `C:\VeersAcademyApi`), the setup copies that folder's `appsettings.json` to
 `appsettings.Production.json` and points the service at the new folder. After that you can delete
-the old folder. To change database settings later, edit `appsettings.Production.json` as
-Administrator and restart the service.
+the old folder. To change database settings later, run the setup again, or edit
+`appsettings.Production.json` as Administrator and restart the service.
 
 **Antivirus/SmartScreen:** the setup is a standard Inno Setup package with full version info, no
 packers and no downloads. It calls only `sc`, `net`, `netsh` and `icacls` from System32. For a
