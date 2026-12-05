@@ -3,7 +3,9 @@ using TuitionManagement.Services;
 
 namespace TuitionManagement.Api.Endpoints;
 
-public sealed record SetTopicStatusRequest(TopicStatus Status);
+public sealed record SetTopicStatusRequest(TopicStatus Status, string? Remarks);
+
+public sealed record SetChapterStatusRequest(TopicStatus Status, string? Remarks);
 
 public static class ProgressEndpoints
 {
@@ -22,7 +24,14 @@ public static class ProgressEndpoints
         api.MapPost("/progress/students/{studentId:int}/topics/{topicId:int}/status", async (
             int studentId, int topicId, SetTopicStatusRequest request, IProgressService progress, CancellationToken ct) =>
         {
-            await progress.SetTopicStatusAsync(studentId, topicId, request.Status, ct);
+            await progress.SetTopicStatusAsync(studentId, topicId, request.Status, request.Remarks, ct);
+            return Results.NoContent();
+        });
+
+        api.MapPost("/progress/students/{studentId:int}/chapters/{chapterId:int}/status", async (
+            int studentId, int chapterId, SetChapterStatusRequest request, IProgressService progress, CancellationToken ct) =>
+        {
+            await progress.SetChapterStatusAsync(studentId, chapterId, request.Status, request.Remarks, ct);
             return Results.NoContent();
         });
 

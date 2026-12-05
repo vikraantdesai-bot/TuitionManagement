@@ -30,4 +30,5 @@ public class Student
     public ICollection<StudentFee> StudentFees { get; set; } = new List<StudentFee>();
     public ICollection<FeePayment> FeePayments { get; set; } = new List<FeePayment>();
     public ICollection<StudentTopicProgress> TopicProgress { get; set; } = new List<StudentTopicProgress>();
+    public ICollection<StudentChapterProgress> ChapterProgress { get; set; } = new List<StudentChapterProgress>();
 }

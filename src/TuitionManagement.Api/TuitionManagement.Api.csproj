@@ -1,14 +1,27 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Windows TFM: the service also hosts POST /api/ocr, which uses the built-in Windows OCR
+         engine for images uploaded by the mobile app. Deployment is Windows-only anyway. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TuitionManagement.Api</RootNamespace>
+
+    <!-- Bump Version for every release: the installer takes its version from here and
+         upgrades an older install in place. Full file metadata also helps antivirus
+         reputation checks. -->
+    <Version>1.0.0</Version>
+    <Company>Veers Academy</Company>
+    <Product>Veers Academy API</Product>
+    <AssemblyTitle>Veers Academy API Service</AssemblyTitle>
+    <Description>Veers Academy tuition management Web API (Windows service)</Description>
+    <Copyright>Copyright © Veers Academy</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.13" />
   </ItemGroup>
 
   <ItemGroup>

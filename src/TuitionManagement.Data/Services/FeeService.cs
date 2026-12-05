@@ -41,7 +41,7 @@ public class FeeService : IFeeService
             await _db.SaveChangesAsync(ct);
         }
         var st = await GetStudentAsync(fee.StudentId, ct);
-        return ToRow(fee, st?.FullName ?? string.Empty, st?.AdmissionNumber ?? string.Empty, st?.ClassName ?? string.Empty);
+        return ToRow(fee, st?.FullName ?? string.Empty, st?.AdmissionNumber ?? string.Empty, st?.ClassName ?? string.Empty, st?.MobileNumber ?? string.Empty);
     }
 
     public async Task<int> GenerateMonthlyFeesForAllAsync(int month, int year, CancellationToken ct = default)
@@ -97,6 +97,7 @@ public class FeeService : IFeeService
                 StudentName = s.FullName,
                 AdmissionNumber = s.AdmissionNumber,
                 ClassName = s.ClassName,
+                MobileNumber = s.MobileNumber,
                 FeeMonth = month,
                 FeeYear = year,
                 ExpectedFee = f != null ? f.ExpectedFee : s.MonthlyFee,
@@ -147,6 +148,7 @@ public class FeeService : IFeeService
             r.StudentName = student?.FullName ?? string.Empty;
             r.AdmissionNumber = student?.AdmissionNumber ?? string.Empty;
             r.ClassName = student?.ClassName ?? string.Empty;
+            r.MobileNumber = student?.MobileNumber ?? string.Empty;
             r.Period = MonthName(r.FeeMonth) + " " + r.FeeYear;
         }
         return rows;
@@ -158,6 +160,9 @@ public class FeeService : IFeeService
         var q =
             from f in _db.StudentFees.AsNoTracking()
             join s in _db.Students.AsNoTracking() on f.StudentId equals s.StudentId
+            join r in _db.SmsReminders.AsNoTracking()
+                    on new { f.StudentId, f.FeeYear, f.FeeMonth } equals new { r.StudentId, r.FeeYear, r.FeeMonth } into rj
+            from r in rj.DefaultIfEmpty()
             where s.IsActive && (f.ExpectedFee - f.PaidAmount) > 0
             select new PendingFeeRow
             {
@@ -170,7 +175,10 @@ public class FeeService : IFeeService
                 FeeYear = f.FeeYear,
                 ExpectedFee = f.ExpectedFee,
                 PaidAmount = f.PaidAmount,
-                Outstanding = f.ExpectedFee - f.PaidAmount
+                Outstanding = f.ExpectedFee - f.PaidAmount,
+                ReminderStatus = r == null ? string.Empty : r.Status,
+                ReminderChannel = r == null ? string.Empty : r.Channel,
+                ReminderSentAt = r == null ? null : r.SentAtUtc
             };
 
         var rows = await q.ToListAsync(ct);
@@ -272,6 +280,144 @@ public class FeeService : IFeeService
         }
     }
 
+    public async Task<IReadOnlyList<PaymentRow>> GetPaymentsForFeeAsync(int studentFeeId, CancellationToken ct = default)
+    {
+        var payments = await _db.FeePayments.AsNoTracking()
+            .Where(p => p.StudentFeeId == studentFeeId)
+            .Include(p => p.Student)
+            .Include(p => p.StudentFee)
+            .OrderBy(p => p.PaymentDate).ThenBy(p => p.PaymentId)
+            .ToListAsync(ct);
+
+        return payments.Select(p => new PaymentRow
+        {
+            PaymentId = p.PaymentId,
+            ReceiptNumber = p.ReceiptNumber,
+            StudentName = p.Student?.FullName ?? string.Empty,
+            Amount = p.Amount,
+            PaymentDate = p.PaymentDate,
+            PaymentMode = p.PaymentMode,
+            TransactionReference = p.TransactionReference,
+            Remarks = p.Remarks,
+            Period = p.StudentFee is null ? string.Empty : MonthName(p.StudentFee.FeeMonth) + " " + p.StudentFee.FeeYear
+        }).ToList();
+    }
+
+    public async Task<PaymentResult> UpdatePaymentAsync(PaymentEditInput input, CancellationToken ct = default)
+    {
+        if (input.Amount <= 0)
+            return PaymentResult.Fail("Payment amount must be greater than zero.");
+        if (input.PaymentId <= 0)
+            return PaymentResult.Fail("Select a valid payment to edit.");
+
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        try
+        {
+            var payment = await _db.FeePayments.FirstOrDefaultAsync(p => p.PaymentId == input.PaymentId, ct);
+            if (payment is null)
+                return PaymentResult.Fail("Payment not found.");
+
+            var fee = await _db.StudentFees.FirstOrDefaultAsync(f => f.StudentFeeId == payment.StudentFeeId, ct);
+            if (fee is null)
+                return PaymentResult.Fail("Fee record not found.");
+
+            var delta = input.Amount - payment.Amount;
+            var newPaid = fee.PaidAmount + delta;
+            if (newPaid < 0)
+                return PaymentResult.Fail("Edited amount would make the collected total negative.");
+
+            var balanceAfter = fee.ExpectedFee - newPaid;
+            if (!input.AllowAdvance && balanceAfter < 0)
+                return PaymentResult.Fail($"Edited amount exceeds the expected fee by {-balanceAfter:N2}. Enable advance payment to allow this.");
+
+            payment.Amount = input.Amount;
+            payment.PaymentDate = input.PaymentDate.Date;
+            payment.PaymentMode = input.PaymentMode;
+            payment.TransactionReference = input.TransactionReference;
+            payment.Remarks = input.Remarks;
+
+            fee.PaidAmount = newPaid;
+            fee.RecalculateStatus();
+            fee.ModifiedDate = DateTime.UtcNow;
+
+            await _db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+
+            _logger.LogInformation("Payment {Receipt} edited for fee {FeeId}", payment.ReceiptNumber, fee.StudentFeeId);
+            return PaymentResult.Ok(payment.ReceiptNumber);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to edit payment {PaymentId}", input.PaymentId);
+            await tx.RollbackAsync(ct);
+            return PaymentResult.Fail("Payment could not be updated. " + ex.Message);
+        }
+    }
+
+    public async Task<FeeReminderCheck> CheckFeeReminderAsync(int studentId, int month, int year, CancellationToken ct = default)
+    {
+        var student = await _db.Students.AsNoTracking().FirstOrDefaultAsync(s => s.StudentId == studentId, ct);
+        if (student is null)
+            return new FeeReminderCheck(false, false, string.Empty, string.Empty, string.Empty, $"{MonthName(month)} {year}", 0m, string.Empty, null);
+
+        var fee = await _db.StudentFees.AsNoTracking()
+            .FirstOrDefaultAsync(f => f.StudentId == studentId && f.FeeMonth == month && f.FeeYear == year, ct);
+
+        var existing = await _db.SmsReminders.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.StudentId == studentId && r.FeeMonth == month && r.FeeYear == year, ct);
+
+        var outstanding = fee is null ? 0m : fee.ExpectedFee - fee.PaidAmount;
+        return new FeeReminderCheck(
+            FeeGenerated: fee is not null,
+            HasDues: fee is not null && outstanding > 0,
+            StudentName: student.FullName,
+            GuardianName: string.IsNullOrWhiteSpace(student.GuardianName) ? student.FullName : student.GuardianName!,
+            MobileNumber: student.MobileNumber,
+            Period: $"{MonthName(month)} {year}",
+            Outstanding: outstanding,
+            ExistingStatus: existing?.Status ?? string.Empty,
+            ExistingSentAtUtc: existing?.SentAtUtc);
+    }
+
+    public async Task RecordFeeReminderAsync(FeeReminderEntry entry, CancellationToken ct = default)
+    {
+        var reminder = await _db.SmsReminders
+            .FirstOrDefaultAsync(r => r.StudentId == entry.StudentId && r.FeeMonth == entry.FeeMonth && r.FeeYear == entry.FeeYear, ct);
+
+        if (reminder is null)
+        {
+            reminder = new SmsReminder
+            {
+                StudentId = entry.StudentId,
+                FeeMonth = entry.FeeMonth,
+                FeeYear = entry.FeeYear,
+                CreatedUtc = DateTime.UtcNow
+            };
+            _db.SmsReminders.Add(reminder);
+        }
+
+        reminder.StudentFeeId = await _db.StudentFees.AsNoTracking()
+            .Where(f => f.StudentId == entry.StudentId && f.FeeMonth == entry.FeeMonth && f.FeeYear == entry.FeeYear)
+            .Select(f => (int?)f.StudentFeeId)
+            .FirstOrDefaultAsync(ct);
+        reminder.AmountDue = entry.AmountDue;
+        reminder.MobileNumber = entry.MobileNumber;
+        reminder.Message = entry.Message;
+        reminder.Channel = entry.Channel;
+        reminder.Status = entry.Status;
+        reminder.ProviderMessageId = entry.ProviderMessageId;
+        reminder.ErrorDetail = entry.ErrorDetail;
+        reminder.SentAtUtc = entry.SentAtUtc;
+        reminder.SentBy = _session.CurrentUsername;
+        reminder.ModifiedUtc = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync(ct);
+        _logger.LogInformation(
+            "Fee reminder {Status} for student {StudentId} {Period} to {Mobile} via {Channel}: {Message}",
+            reminder.Status, reminder.StudentId, $"{MonthName(reminder.FeeMonth)} {reminder.FeeYear}",
+            reminder.MobileNumber, reminder.Channel, reminder.Message);
+    }
+
     private async Task<string> GenerateReceiptNumberAsync(DateTime date, CancellationToken ct)
     {
         var dayStart = date.Date;
@@ -307,13 +453,14 @@ public class FeeService : IFeeService
         return totals.ToDictionary(x => x.StudentId, x => x.Total);
     }
 
-    private static FeeRow ToRow(StudentFee f, string name, string adm, string cls) => new()
+    private static FeeRow ToRow(StudentFee f, string name, string adm, string cls, string mobile) => new()
     {
         StudentFeeId = f.StudentFeeId,
         StudentId = f.StudentId,
         StudentName = name,
         AdmissionNumber = adm,
         ClassName = cls,
+        MobileNumber = mobile,
         FeeMonth = f.FeeMonth,
         FeeYear = f.FeeYear,
         Period = MonthName(f.FeeMonth) + " " + f.FeeYear,

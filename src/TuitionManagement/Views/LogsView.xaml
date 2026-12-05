@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:logging="clr-namespace:TuitionManagement.Services.Logging"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="12">
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
+            <Grid x:Name="Toolbar" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="12">
+                <Label Grid.Column="0" Text="Minimum level" Style="{StaticResource FieldLabel}" Margin="0"
+                       VerticalOptions="Center" />
+                <Picker Grid.Column="1" WidthRequest="150" VerticalOptions="Center"
+                        ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding SelectedLevel}" />
+                <Label Grid.Column="2" Text="{Binding Count, StringFormat='{0} entries'}"
+                       Style="{StaticResource StatLabel}" VerticalOptions="Center" />
+                <Button Grid.Column="3" Text="Refresh" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding LoadCommand}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowClockwise}"
+                                         Color="{StaticResource Primary}" Size="16" />
+                    </Button.ImageSource>
+                </Button>
+                <Button Grid.Column="4" Text="Clear today" Style="{StaticResource DangerButton}"
+                        Command="{Binding ClearCommand}" />
+            </Grid>
+        </Border>
+
+        <Label Grid.Row="1" Text="{Binding LogFolder, StringFormat='Log folder: {0}'}"
+               Style="{StaticResource StatLabel}" FontSize="12" />
+
+        <!-- Entries -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <CollectionView ItemsSource="{Binding Entries}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="logging:LogEntry">
+                            <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="10" Padding="14,10">
+                                <Border Grid.Column="0" Padding="8,3" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                        VerticalOptions="Start"
+                                        BackgroundColor="{Binding Level, Converter={StaticResource LogLevelColor}}">
+                                    <Label Text="{Binding LevelShort}" TextColor="White" FontSize="11" FontAttributes="Bold" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding Time}" FontSize="12" VerticalOptions="Start"
+                                       TextColor="{StaticResource TextSecondary}" />
+                                <Label Grid.Column="2" Text="{Binding Category, StringFormat='[{0}]'}" FontSize="12"
+                                       VerticalOptions="Start" TextColor="{StaticResource TextSecondary}" />
+                                <VerticalStackLayout Grid.Column="3" Spacing="2">
+                                    <Label Text="{Binding Message}" FontSize="13" />
+                                    <Label Text="{Binding Detail}" FontSize="11" TextColor="{StaticResource Danger}"
+                                           IsVisible="{Binding Detail, Converter={StaticResource StringNotEmpty}}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label Text="No log entries at this level." HorizontalOptions="Center" VerticalOptions="Center"
+                               Padding="40" TextColor="{StaticResource TextSecondary}" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

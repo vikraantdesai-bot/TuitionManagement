@@ -1,8 +1,8 @@
-# Tuition Management System (.NET MAUI + SQL Server)
+# Tuition Management System (.NET MAUI + MySQL)
 
-A complete, production-structured **Tuition Management System** for a coaching/tuition academy, built with **.NET MAUI (C#/XAML)**, **MVVM**, **Entity Framework Core**, **SQL Server**, dependency injection, and a repository/service layer.
+A complete, production-structured **Tuition Management System** for a coaching/tuition academy, built with **.NET MAUI (C#/XAML)**, **MVVM**, **Entity Framework Core**, **MySQL**, dependency injection, and a repository/service layer.
 
-> **Targets: Windows desktop, Android and iOS.** Windows talks to SQL Server directly; Android and iOS reach the same database through a small ASP.NET Core Web API (`TuitionManagement.Api`) over HTTP, so every device shares one database.
+> **Targets: Windows desktop, Android and iOS.** Windows talks to MySQL directly; Android and iOS reach the same database through a small ASP.NET Core Web API (`TuitionManagement.Api`) over HTTP, so every device shares one database.
 
 ---
 
@@ -11,12 +11,12 @@ A complete, production-structured **Tuition Management System** for a coaching/t
 ```
 TuitionManagement.sln
 Database/
-  TuitionManagementDB.sql        # Complete SQL Server schema + seed (runnable as-is)
+  TuitionManagementDB.mysql.sql  # Complete MySQL schema + seed (runnable as-is)
 src/TuitionManagement.Shared/    # Cross-platform contracts shared by client and API
   Models/                        # EF entities, enums, DTO/read-models
   Abstractions/                  # Service interfaces (ISessionService, IStudentService, ...)
   Helpers/                       # PasswordHasher (PBKDF2), Validators
-src/TuitionManagement.Data/      # Desktop-only EF Core layer (SQL Server)
+src/TuitionManagement.Data/      # Desktop-only EF Core layer (MySQL)
   AppDbContext, DbInitializer, Repositories, Services (EF implementations)
 src/TuitionManagement.Api/       # ASP.NET Core Web API for the mobile clients
   Endpoints/                     # Minimal-API endpoint groups (auth, students, fees, ...)
@@ -46,7 +46,7 @@ on every platform and the DI registration in `MauiProgram.cs` decides which one 
 - **Windows 10/11** for the Windows desktop target and for building the API
 - **Visual Studio 2022 17.12+** with the **.NET Multi-platform App UI development** workload
 - **.NET 10 SDK**
-- **SQL Server 2019+** (Express, LocalDB, or full) — or Azure SQL
+- **MySQL 8.0.13+** (Community/Server or Azure Database for MySQL) — MariaDB 10.6+ also works
 - EF Core CLI tools (for the migrations path): `dotnet tool install --global dotnet-ef`
 
 For the Android target add:
@@ -70,20 +70,17 @@ The connection string is **never hard-coded in source**. It is loaded at runtime
 
 | File | Used by |
 |------|---------|
-| `src/TuitionManagement/appsettings.json` | the Windows desktop app (direct SQL access) |
+| `src/TuitionManagement/appsettings.json` | the Windows desktop app (direct MySQL access) |
 | `src/TuitionManagement.Api/appsettings.json` | the API (mobile clients) |
 
 Edit `ConnectionStrings:DefaultConnection` in the one(s) you use:
 
 ```jsonc
-// SQL Server on localhost with Windows auth
-"Server=localhost;Database=TuitionManagementDB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
+// MySQL on localhost (default port 3306)
+"Server=localhost;Port=3306;Database=TuitionManagementDB;User Id=root;Password=YOUR_PASSWORD;"
 
-// SQL Server LocalDB
-"Server=(localdb)\\MSSQLLocalDB;Database=TuitionManagementDB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
-
-// Named instance with SQL auth
-"Server=MyServer\\SQLEXPRESS;Database=TuitionManagementDB;User Id=sa;Password=YOUR_PASSWORD;TrustServerCertificate=True;MultipleActiveResultSets=True"
+// Remote / managed MySQL host
+"Server=mydb.example.com;Port=3306;Database=TuitionManagementDB;User Id=appuser;Password=YOUR_PASSWORD;SslMode=Required;"
 ```
 
 Override without editing files: `ConnectionStrings__DefaultConnection` (works for both the app
@@ -97,8 +94,8 @@ why the mobile-specific settings below are exposed in the app UI instead.
 
 ### Path A — Run the SQL script (recommended, includes rich seed data)
 
-1. Open `Database/TuitionManagementDB.sql` in SSMS (or use `sqlcmd`).
-2. Execute it. It creates the database, all tables/constraints/indexes/stored procedures, a receipt sequence, and seed data.
+1. Run `Database/TuitionManagementDB.mysql.sql` against your server, e.g. `mysql -u root -p < Database/TuitionManagementDB.mysql.sql` (or open it in MySQL Workbench).
+2. It creates the database, all tables/constraints/indexes/stored procedures, a receipt-sequence helper table, and seed data.
 3. Done. The app detects existing tables and skips schema creation.
 
 ### Path B — EF Core migrations
@@ -147,7 +144,7 @@ Path A also seeds sample students, subjects, syllabus, fees, payments, and progr
 3. Confirm the connection string (Section 3) and create the DB (Section 4).
 4. Press **F5**.
 
-At startup the app connects to SQL Server, ensures the schema/admin exist, then shows the **Login** screen. After sign-in you land on the **Admin Console** with left navigation.
+At startup the app connects to MySQL, ensures the schema/admin exist, then shows the **Login** screen. After sign-in you land on the **Admin Console** with left navigation.
 
 CLI alternative:
 
@@ -171,13 +168,46 @@ setx Jwt__Key "a-long-random-string-of-at-least-32-characters"
 ```
 
 - **`Jwt:Key`** (`src/TuitionManagement.Api/appsettings.json`) must not be hard-coded in source.
-  It is blank by default: the API then generates a **random per-process key** at startup and logs
-  a warning, and every client has to sign in again after a restart. Supplying a key shorter than
-  32 characters is rejected at startup. Set it via the environment variable `Jwt__Key`.
+  It is blank by default: the API then generates a random key once and saves it to
+  `jwt-signing.key` next to the executable (readable only by SYSTEM, Administrators and the
+  account that created it), so sign-ins survive restarts and updates. Supplying a key shorter
+  than 32 characters is rejected at startup. To use your own, set the environment variable `Jwt__Key`.
 - Verify it is alive: `curl http://localhost:5180/api/health` →
   `{"success":true,"detail":"Database connection successful."}`
 - The API never returns `User.PasswordHash`.
 - The Swagger-free default is intentional; add `Microsoft.AspNetCore.OpenApi` if you want a UI.
+
+### 7a. Install the API on a server as a Windows service (setup wizard)
+
+`installer/Api/` builds `VeersAcademyApi-Setup-<version>.exe`, an Inno Setup wizard that installs the
+API as the **`VeersAcademyApi`** Windows service (delayed auto-start, restarts itself on failure).
+
+1. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php) once on the build machine
+   (`winget install JRSoftware.InnoSetup`).
+2. Run `.\installer\Api\build-installer.ps1`. Output: `installer\Api\Output\VeersAcademyApi-Setup-<version>.exe`.
+   The API is published self-contained, so the server needs no .NET runtime.
+3. Run the setup on the server. The wizard asks for the **MySQL server, database, user and
+   password**, then the ports (MySQL 3306, API 5180). It writes them to
+   `C:\Program Files\Veers Academy\API\appsettings.Production.json` (SYSTEM/Administrators only)
+   and can add a Windows Firewall rule so phones can reach the API.
+
+**Updating:** bump `<Version>` in `TuitionManagement.Api.csproj`, rebuild the setup and run it on
+the server, or silently with `VeersAcademyApi-Setup-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES`.
+The setup stops the service, replaces the program files and starts the service again. It keeps the
+folder, `appsettings.Production.json`, `jwt-signing.key` and `Backups`. Running an older setup over
+a newer install asks before it downgrades.
+
+**Migrating a manual install:** if a `VeersAcademyApi` service already runs from another folder
+(e.g. `C:\VeersAcademyApi`), the setup copies that folder's `appsettings.json` to
+`appsettings.Production.json` and points the service at the new folder. After that you can delete
+the old folder. To change database settings later, edit `appsettings.Production.json` as
+Administrator and restart the service.
+
+**Antivirus/SmartScreen:** the setup is a standard Inno Setup package with full version info, no
+packers and no downloads. It calls only `sc`, `net`, `netsh` and `icacls` from System32. For a
+warning-free install, sign it with a code-signing certificate:
+`.\installer\Api\build-installer.ps1 -CertificateThumbprint <thumbprint>` (needs the Windows SDK's
+`signtool`). An unsigned build is safe but may show "Unknown publisher".
 
 ---
 
@@ -233,7 +263,7 @@ default `http://localhost:5180` works as-is when the API runs on the same Mac.
 
 ```jsonc
 "DataAccess": { "Mode": "Remote" }   // Windows talks to the API over HTTP — exactly what Android/iOS do
-"DataAccess": { "Mode": "Local"  }   // Windows talks to SQL Server directly (default)
+"DataAccess": { "Mode": "Local"  }   // Windows talks to MySQL directly (default)
 ```
 
 Run the Windows app in `Remote` mode to exercise the whole mobile HTTP stack without an
@@ -262,7 +292,7 @@ Business rules enforced: unique admission number, unique student-subject mapping
 Desktop (Windows):
 
 - [ ] Windows + Visual Studio 2022 with MAUI workload + .NET 10 SDK
-- [ ] SQL Server reachable
+- [ ] MySQL reachable
 - [ ] `appsettings.json` connection string points at your server
 - [ ] Database created via **one** of Path A / B / C
 - [ ] (Path B) `dotnet ef migrations add InitialCreate` + `database update`

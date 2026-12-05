@@ -17,7 +17,7 @@ public partial class App : Application
     {
         var window = new Window(_services.GetRequiredService<LoginPage>())
         {
-            Title = "Tuition Management",
+            Title = "Veers Academy",
             MinimumWidth = 420,
             MinimumHeight = 600,
         };

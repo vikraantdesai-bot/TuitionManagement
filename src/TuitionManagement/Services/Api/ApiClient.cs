@@ -58,11 +58,28 @@ public sealed class ApiClient
     public Task<T> PostAsync<T>(string path, object? body = null, CancellationToken ct = default) =>
         SendAsync<T>(HttpMethod.Post, path, body, ct);
 
+    /// <summary>POSTs raw bytes (image uploads for OCR) and deserializes the JSON response.</summary>
+    public async Task<T> PostBytesAsync<T>(string path, byte[] content, string contentType, CancellationToken ct = default)
+    {
+        using var httpContent = new ByteArrayContent(content);
+        httpContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        using var response = await ExecuteAsync(HttpMethod.Post, path, httpContent, ct).ConfigureAwait(false);
+
+        if (response.StatusCode == HttpStatusCode.NoContent || response.Content.Headers.ContentLength == 0)
+            throw new ApiException("The server returned an empty response.", (int)response.StatusCode);
+
+        var result = await ReadAsync<T>(response, ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("The server returned an unexpected response.", (int)response.StatusCode);
+    }
+
     public Task<T?> PostOptionalAsync<T>(string path, object? body = null, CancellationToken ct = default) where T : class =>
         SendOptionalAsync<T>(HttpMethod.Post, path, body, ct);
 
     public Task PutAsync(string path, object? body = null, CancellationToken ct = default) =>
         SendAsync(HttpMethod.Put, path, body, ct);
+
+    public Task<T> PutAsync<T>(string path, object? body = null, CancellationToken ct = default) =>
+        SendAsync<T>(HttpMethod.Put, path, body, ct);
 
     public Task DeleteAsync(string path, CancellationToken ct = default) =>
         SendAsync(HttpMethod.Delete, path, null, ct);
@@ -118,11 +135,20 @@ public sealed class ApiClient
         await ThrowIfErrorAsync(response, ct).ConfigureAwait(false);
     }
 
-    private async Task<HttpResponseMessage> ExecuteAsync(HttpMethod method, string path, object? body, CancellationToken ct)
+    private Task<HttpResponseMessage> ExecuteAsync(HttpMethod method, string path, object? body, CancellationToken ct)
     {
-        using var request = new HttpRequestMessage(method, $"{BaseUrl}/{path.TrimStart('/')}");
-        if (body is not null)
-            request.Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
+        var content = body is null
+            ? null
+            : new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
+        return ExecuteAsync(method, path, content, ct);
+    }
+
+    private async Task<HttpResponseMessage> ExecuteAsync(HttpMethod method, string path, HttpContent? content, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(method, $"{BaseUrl}/{path.TrimStart('/')}")
+        {
+            Content = content,
+        };
         if (HasToken)
             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _token);
 
@@ -165,6 +191,12 @@ public sealed class ApiClient
         if (response.StatusCode == HttpStatusCode.Unauthorized)
             message = string.IsNullOrWhiteSpace(message) || message.StartsWith("Request failed")
                 ? "Your session has expired. Please sign in again."
+                : message;
+
+        // An older server simply has no such route; without this the user sees a bare status code.
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            message = string.IsNullOrWhiteSpace(message) || message.StartsWith("Request failed")
+                ? "The connected server does not recognise this request. Update TuitionManagement.Api on the computer it runs on."
                 : message;
 
         throw new ApiException(message, (int)response.StatusCode);

@@ -29,6 +29,9 @@ public sealed class HttpFeeService : IFeeService
         _api.GetAsync<IReadOnlyList<PaymentRow>>(
             "api/payments" + ApiClient.Query(("studentId", studentId), ("mode", mode), ("from", from), ("to", to)), ct);
 
+    public Task<IReadOnlyList<PaymentRow>> GetPaymentsForFeeAsync(int studentFeeId, CancellationToken ct = default) =>
+        _api.GetAsync<IReadOnlyList<PaymentRow>>($"api/fees/{studentFeeId}/payments", ct);
+
     public async Task<PaymentResult> RecordPaymentAsync(PaymentInput input, CancellationToken ct = default)
     {
         try
@@ -40,4 +43,23 @@ public sealed class HttpFeeService : IFeeService
             return PaymentResult.Fail(ex.Message);
         }
     }
+
+    public async Task<PaymentResult> UpdatePaymentAsync(PaymentEditInput input, CancellationToken ct = default)
+    {
+        try
+        {
+            return await _api.PutAsync<PaymentResult>($"api/payments/{input.PaymentId}", input, ct);
+        }
+        catch (ApiException ex)
+        {
+            return PaymentResult.Fail(ex.Message);
+        }
+    }
+
+    public Task<FeeReminderCheck> CheckFeeReminderAsync(int studentId, int month, int year, CancellationToken ct = default) =>
+        _api.GetAsync<FeeReminderCheck>(
+            "api/fees/reminders/check" + ApiClient.Query(("studentId", studentId), ("month", month), ("year", year)), ct);
+
+    public Task RecordFeeReminderAsync(FeeReminderEntry entry, CancellationToken ct = default) =>
+        _api.PostAsync("api/fees/reminders", entry, ct);
 }

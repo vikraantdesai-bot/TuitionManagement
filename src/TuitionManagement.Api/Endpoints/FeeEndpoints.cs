@@ -40,5 +40,30 @@ public static class FeeEndpoints
 
         api.MapPost("/payments", async (PaymentInput input, IFeeService fees, CancellationToken ct) =>
             Results.Ok(await fees.RecordPaymentAsync(input, ct)));
+
+        api.MapGet("/fees/{studentFeeId:int}/payments", async (
+            int studentFeeId, IFeeService fees, CancellationToken ct) =>
+            Results.Ok(await fees.GetPaymentsForFeeAsync(studentFeeId, ct)));
+
+        api.MapPut("/payments/{paymentId:int}", async (
+            int paymentId, PaymentEditInput input, IFeeService fees, CancellationToken ct) =>
+        {
+            input.PaymentId = paymentId;
+            return Results.Ok(await fees.UpdatePaymentAsync(input, ct));
+        });
+
+        api.MapGet("/fees/reminders/check", async (
+            int studentId, int month, int year, IFeeService fees, CancellationToken ct) =>
+            Results.Ok(await fees.CheckFeeReminderAsync(studentId, month, year, ct)));
+
+        api.MapPost("/fees/reminders", async (
+            FeeReminderEntry entry, IFeeService fees, CancellationToken ct) =>
+        {
+            if (entry.StudentId <= 0 || entry.FeeMonth is < 1 or > 12 || entry.FeeYear < 2000)
+                return Results.BadRequest("studentId, feeMonth (1-12) and feeYear are required.");
+
+            await fees.RecordFeeReminderAsync(entry, ct);
+            return Results.NoContent();
+        });
     }
 }

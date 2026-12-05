@@ -13,15 +13,18 @@ public partial class StudentProfileViewModel : ViewModelBase
     private readonly ISubjectService _subjects;
     private readonly IFeeService _fees;
     private readonly IProgressService _progress;
+    private readonly IAttendanceService _attendance;
     private readonly IAppNavigation _nav;
     private int _studentId;
 
-    public StudentProfileViewModel(IStudentService students, ISubjectService subjects, IFeeService fees, IProgressService progress, IAppNavigation nav)
+    public StudentProfileViewModel(IStudentService students, ISubjectService subjects, IFeeService fees, IProgressService progress,
+        IAttendanceService attendance, IAppNavigation nav)
     {
         _students = students;
         _subjects = subjects;
         _fees = fees;
         _progress = progress;
+        _attendance = attendance;
         _nav = nav;
     }
 
@@ -30,10 +33,12 @@ public partial class StudentProfileViewModel : ViewModelBase
     [ObservableProperty] private decimal monthlyTotal;
     [ObservableProperty] private double overallProgress;
     [ObservableProperty] private string currentMonthStatus = "Pending";
+    [ObservableProperty] private string attendanceSummary = "No attendance recorded yet.";
 
     public ObservableCollection<StudentSubject> Subjects { get; } = new();
     public ObservableCollection<FeeRow> FeeHistory { get; } = new();
     public ObservableCollection<SubjectProgressSummary> SubjectProgress { get; } = new();
+    public ObservableCollection<AttendanceRow> Attendance { get; } = new();
 
     public override async Task OnNavigatedToAsync(object? parameter)
     {
@@ -71,6 +76,14 @@ public partial class StudentProfileViewModel : ViewModelBase
             var progress = await _progress.GetSubjectProgressAsync(_studentId);
             foreach (var p in progress) SubjectProgress.Add(p);
             OverallProgress = progress.Count == 0 ? 0 : Math.Round(progress.Average(p => p.ProgressPercent), 1);
+
+            Attendance.Clear();
+            foreach (var a in await _attendance.GetRecentAsync(_studentId, 10)) Attendance.Add(a);
+
+            var month = (await _attendance.GetMonthAsync(now.Year, now.Month, null, _studentId)).FirstOrDefault();
+            AttendanceSummary = month is null || month.Marked == 0
+                ? $"No attendance marked for {new DateTime(now.Year, now.Month, 1):MMMM yyyy}."
+                : $"{new DateTime(now.Year, now.Month, 1):MMMM yyyy}: {month.Marked} day(s)  •  P {month.Present}  •  A {month.Absent}  •  L {month.Late}  •  V {month.Leave}  •  {month.Percent:0.#}% attended";
         });
     }
 

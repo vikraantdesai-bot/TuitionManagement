@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TuitionManagement.Models;
 using TuitionManagement.Services;
+using TuitionManagement.Services.Sms;
 
 namespace TuitionManagement.ViewModels;
 
@@ -16,12 +17,14 @@ public partial class FeeCollectionViewModel : ViewModelBase
     private readonly IFeeService _fees;
     private readonly IDialogService _dialog;
     private readonly INotificationService _notify;
+    private readonly ISmsService _sms;
 
-    public FeeCollectionViewModel(IFeeService fees, IDialogService dialog, INotificationService notify)
+    public FeeCollectionViewModel(IFeeService fees, IDialogService dialog, INotificationService notify, ISmsService sms)
     {
         _fees = fees;
         _dialog = dialog;
         _notify = notify;
+        _sms = sms;
         Title = "Fee Collection";
 
         var now = DateTime.UtcNow;
@@ -34,6 +37,7 @@ public partial class FeeCollectionViewModel : ViewModelBase
     }
 
     public ObservableCollection<FeeRow> FeeGrid { get; } = new();
+    public ObservableCollection<PaymentRow> FeePayments { get; } = new();
 
     public IReadOnlyList<MonthOption> Months { get; }
     public IReadOnlyList<int> Years { get; }
@@ -52,6 +56,8 @@ public partial class FeeCollectionViewModel : ViewModelBase
     [ObservableProperty] private string? paymentRemarks;
     [ObservableProperty] private bool allowAdvance;
     [ObservableProperty] private string? paymentError;
+    [ObservableProperty] private int editingPaymentId;
+    [ObservableProperty] private string paymentHeading = "Record Payment";
 
     public Array PaymentModes { get; } = Enum.GetValues(typeof(PaymentMode));
 
@@ -86,23 +92,86 @@ public partial class FeeCollectionViewModel : ViewModelBase
         });
     }
 
+    /// <summary>Sends an SMS fee reminder to every student with an outstanding balance in the current grid.</summary>
     [RelayCommand]
-    private void OpenPayment(FeeRow? row)
+    private async Task SendFeeRemindersAsync()
+    {
+        var pending = FeeGrid.Where(r => r.Balance > 0).ToList();
+        if (pending.Count == 0)
+        {
+            await _notify.ShowToastAsync("No outstanding balances in this period.");
+            return;
+        }
+
+        var ok = await _dialog.ConfirmAsync("Send fee reminders",
+            $"Send an SMS reminder to {pending.Count} student(s) with outstanding fees for {SelectedMonth.Name} {SelectedYear}?",
+            "Send", "Cancel");
+        if (!ok) return;
+
+        var sent = 0;
+        foreach (var r in pending)
+        {
+            var message = $"Dear parent, the fee of {r.Balance:0.##} for {r.StudentName} ({r.Period}) is pending. Kindly pay at the earliest. — Veers Academy";
+            if ((await _sms.SendAsync(r.MobileNumber, message)).Success) sent++;
+        }
+        await _notify.ShowToastAsync($"Fee reminders sent to {sent} of {pending.Count} student(s).");
+    }
+
+    [RelayCommand]
+    private async Task OpenPaymentAsync(FeeRow? row)
     {
         if (row is null) return;
         PaymentTarget = row;
-        PaymentAmount = row.Balance > 0 ? row.Balance : 0;
+        await ResetPaymentFormAsync();
+        IsPaymentOpen = true;
+    }
+
+    [RelayCommand]
+    private void ClosePayment() => IsPaymentOpen = false;
+
+    /// <summary>Loads an existing payment into the form for editing.</summary>
+    [RelayCommand]
+    private async Task EditPaymentAsync(PaymentRow? payment)
+    {
+        if (payment is null) return;
+        EditingPaymentId = payment.PaymentId;
+        PaymentHeading = "Edit Payment";
+        PaymentAmount = payment.Amount;
+        PaymentDate = payment.PaymentDate;
+        PaymentMode = payment.PaymentMode;
+        TransactionReference = payment.TransactionReference;
+        PaymentRemarks = payment.Remarks;
+        AllowAdvance = false;
+        PaymentError = null;
+        IsPaymentOpen = true;
+        await Task.CompletedTask;
+    }
+
+    /// <summary>Returns the form to add-a-new-payment mode.</summary>
+    [RelayCommand]
+    private async Task NewPaymentAsync() => await ResetPaymentFormAsync();
+
+    private async Task ResetPaymentFormAsync()
+    {
+        EditingPaymentId = 0;
+        PaymentHeading = "Record Payment";
+        PaymentAmount = PaymentTarget?.Balance > 0 ? PaymentTarget.Balance : 0;
         PaymentDate = DateTime.UtcNow.Date;
         PaymentMode = PaymentMode.Cash;
         TransactionReference = null;
         PaymentRemarks = null;
         AllowAdvance = false;
         PaymentError = null;
-        IsPaymentOpen = true;
+        await RefreshPaymentsAsync();
     }
 
-    [RelayCommand]
-    private void ClosePayment() => IsPaymentOpen = false;
+    private async Task RefreshPaymentsAsync()
+    {
+        FeePayments.Clear();
+        if (PaymentTarget is null || PaymentTarget.StudentFeeId == 0) return;
+        foreach (var p in await _fees.GetPaymentsForFeeAsync(PaymentTarget.StudentFeeId))
+            FeePayments.Add(p);
+    }
 
     [RelayCommand]
     private async Task SavePaymentAsync()
@@ -123,16 +192,33 @@ public partial class FeeCollectionViewModel : ViewModelBase
 
         await RunBusyAsync(async () =>
         {
-            var result = await _fees.RecordPaymentAsync(new PaymentInput
+            PaymentResult result;
+            if (EditingPaymentId > 0)
             {
-                StudentFeeId = PaymentTarget.StudentFeeId,
-                Amount = PaymentAmount,
-                PaymentDate = PaymentDate,
-                PaymentMode = PaymentMode,
-                TransactionReference = TransactionReference,
-                Remarks = PaymentRemarks,
-                AllowAdvance = AllowAdvance
-            });
+                result = await _fees.UpdatePaymentAsync(new PaymentEditInput
+                {
+                    PaymentId = EditingPaymentId,
+                    Amount = PaymentAmount,
+                    PaymentDate = PaymentDate,
+                    PaymentMode = PaymentMode,
+                    TransactionReference = TransactionReference,
+                    Remarks = PaymentRemarks,
+                    AllowAdvance = AllowAdvance
+                });
+            }
+            else
+            {
+                result = await _fees.RecordPaymentAsync(new PaymentInput
+                {
+                    StudentFeeId = PaymentTarget.StudentFeeId,
+                    Amount = PaymentAmount,
+                    PaymentDate = PaymentDate,
+                    PaymentMode = PaymentMode,
+                    TransactionReference = TransactionReference,
+                    Remarks = PaymentRemarks,
+                    AllowAdvance = AllowAdvance
+                });
+            }
 
             if (!result.Success)
             {
@@ -141,7 +227,9 @@ public partial class FeeCollectionViewModel : ViewModelBase
             }
 
             IsPaymentOpen = false;
-            await _notify.ShowToastAsync($"Payment saved. Receipt {result.ReceiptNumber}");
+            await _notify.ShowToastAsync(EditingPaymentId > 0
+                ? $"Payment updated. Receipt {result.ReceiptNumber}"
+                : $"Payment saved. Receipt {result.ReceiptNumber}");
             await LoadAsync();
         });
     }

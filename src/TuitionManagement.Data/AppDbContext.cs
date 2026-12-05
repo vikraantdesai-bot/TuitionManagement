@@ -16,8 +16,11 @@ public class AppDbContext : DbContext
     public DbSet<SyllabusChapter> SyllabusChapters => Set<SyllabusChapter>();
     public DbSet<SyllabusTopic> SyllabusTopics => Set<SyllabusTopic>();
     public DbSet<StudentTopicProgress> StudentTopicProgress => Set<StudentTopicProgress>();
+    public DbSet<StudentChapterProgress> StudentChapterProgress => Set<StudentChapterProgress>();
     public DbSet<StudentFee> StudentFees => Set<StudentFee>();
     public DbSet<FeePayment> FeePayments => Set<FeePayment>();
+    public DbSet<SmsReminder> SmsReminders => Set<SmsReminder>();
+    public DbSet<Attendance> StudentAttendance => Set<Attendance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,6 +80,7 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.SubjectCode).IsUnique();
             e.Property(x => x.SubjectName).HasMaxLength(100).IsRequired();
             e.Property(x => x.ClassName).HasMaxLength(30);
+            e.Property(x => x.Board).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Description).HasMaxLength(500);
             e.Property(x => x.Fee).HasColumnType("decimal(12,2)");
         });
@@ -101,6 +105,7 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.SyllabusId);
             e.Property(x => x.ClassName).HasMaxLength(30).IsRequired();
             e.Property(x => x.AcademicYear).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Board).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Description).HasMaxLength(500);
             e.HasIndex(x => new { x.SubjectId, x.ClassName, x.AcademicYear }).IsUnique();
             e.HasOne(x => x.Subject).WithMany(s => s.Syllabi).HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);
@@ -129,10 +134,23 @@ public class AppDbContext : DbContext
             e.ToTable("StudentTopicProgress");
             e.HasKey(x => x.ProgressId);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Remarks).HasMaxLength(500);
             e.Property(x => x.UpdatedBy).HasMaxLength(50);
             e.HasIndex(x => new { x.StudentId, x.TopicId }).IsUnique();
             e.HasOne(x => x.Student).WithMany(s => s.TopicProgress).HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Topic).WithMany(t => t.Progress).HasForeignKey(x => x.TopicId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StudentChapterProgress>(e =>
+        {
+            e.ToTable("StudentChapterProgress");
+            e.HasKey(x => x.ChapterProgressId);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Remarks).HasMaxLength(500);
+            e.Property(x => x.UpdatedBy).HasMaxLength(50);
+            e.HasIndex(x => new { x.StudentId, x.ChapterId }).IsUnique();
+            e.HasOne(x => x.Student).WithMany(s => s.ChapterProgress).HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Chapter).WithMany(c => c.Progress).HasForeignKey(x => x.ChapterId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ---- StudentFees ----
@@ -164,6 +182,38 @@ public class AppDbContext : DbContext
             e.Property(x => x.EnteredBy).HasMaxLength(50);
             e.HasOne(x => x.StudentFee).WithMany(f => f.Payments).HasForeignKey(x => x.StudentFeeId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Student).WithMany(s => s.FeePayments).HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ---- SmsReminders (one row per student per month) ----
+        modelBuilder.Entity<SmsReminder>(e =>
+        {
+            e.ToTable("SmsReminders");
+            e.HasKey(x => x.SmsReminderId);
+            e.Property(x => x.AmountDue).HasColumnType("decimal(12,2)");
+            e.Property(x => x.MobileNumber).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Message).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Channel).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            e.Property(x => x.ProviderMessageId).HasMaxLength(100);
+            e.Property(x => x.ErrorDetail).HasMaxLength(500);
+            e.Property(x => x.SentBy).HasMaxLength(50);
+            e.HasIndex(x => new { x.StudentId, x.FeeYear, x.FeeMonth }).IsUnique();
+            e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.StudentFee).WithMany().HasForeignKey(x => x.StudentFeeId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // ---- StudentAttendance (one row per student per day) ----
+        modelBuilder.Entity<Attendance>(e =>
+        {
+            e.ToTable("StudentAttendance");
+            e.HasKey(x => x.AttendanceId);
+            e.Property(x => x.AttendanceDate).HasColumnType("date");
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.Property(x => x.MarkedBy).HasMaxLength(50);
+            e.HasIndex(x => new { x.StudentId, x.AttendanceDate }).IsUnique();
+            e.HasIndex(x => x.AttendanceDate);
+            e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

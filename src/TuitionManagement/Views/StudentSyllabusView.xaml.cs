@@ -1,3 +1,5 @@
+using TuitionManagement.ViewModels;
+
 namespace TuitionManagement.Views;
 
 public partial class StudentSyllabusView : ContentView
@@ -5,6 +7,23 @@ public partial class StudentSyllabusView : ContentView
     private bool? _isCompact;
 
     public StudentSyllabusView() => InitializeComponent();
+
+    // Saves a topic's or chapter's remarks when the field loses focus (avoids writing on every keystroke).
+    private async void OnRemarksUnfocused(object? sender, FocusEventArgs e)
+    {
+        if (sender is not Entry { BindingContext: { } row }) return;
+        if (BindingContext is not StudentSyllabusViewModel vm) return;
+
+        switch (row)
+        {
+            case TopicRow topic:
+                await vm.SaveRemarksAsync(topic);
+                break;
+            case ChapterRow chapter:
+                await vm.SaveChapterRemarksAsync(chapter);
+                break;
+        }
+    }
 
     protected override void OnSizeAllocated(double width, double height)
     {

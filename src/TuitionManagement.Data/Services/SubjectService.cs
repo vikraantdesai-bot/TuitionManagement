@@ -69,6 +69,7 @@ public class SubjectService : ISubjectService
         existing.SubjectCode = subject.SubjectCode;
         existing.SubjectName = subject.SubjectName;
         existing.ClassName = subject.ClassName;
+        existing.Board = subject.Board;
         existing.Description = subject.Description;
         existing.Fee = subject.Fee;
         existing.IsActive = subject.IsActive;

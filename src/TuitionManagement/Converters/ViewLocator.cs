@@ -14,6 +14,7 @@ public class ViewLocator : IValueConverter
     {
         [typeof(DashboardViewModel)] = () => new DashboardView(),
         [typeof(StudentsViewModel)] = () => new StudentsView(),
+        [typeof(RegistrationViewModel)] = () => new RegistrationView(),
         [typeof(StudentEditorViewModel)] = () => new StudentEditorView(),
         [typeof(StudentProfileViewModel)] = () => new StudentProfileView(),
         [typeof(SubjectsViewModel)] = () => new SubjectsView(),
@@ -22,8 +23,12 @@ public class ViewLocator : IValueConverter
         [typeof(PendingFeesViewModel)] = () => new PendingFeesView(),
         [typeof(SyllabusViewModel)] = () => new SyllabusView(),
         [typeof(StudentSyllabusViewModel)] = () => new StudentSyllabusView(),
+        [typeof(AttendanceViewModel)] = () => new AttendanceView(),
+        [typeof(AttendanceReportViewModel)] = () => new AttendanceReportView(),
         [typeof(ReportsViewModel)] = () => new ReportsView(),
         [typeof(SettingsViewModel)] = () => new SettingsView(),
+        [typeof(LogsViewModel)] = () => new LogsView(),
+        [typeof(SmsViewModel)] = () => new SmsView(),
     };
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

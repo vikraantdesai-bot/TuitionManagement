@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TuitionManagement.Models;
 using TuitionManagement.Services;
+using TuitionManagement.Services.Sms;
 
 namespace TuitionManagement.ViewModels;
 
@@ -98,11 +99,15 @@ public partial class PendingFeesViewModel : ViewModelBase
 {
     private readonly IFeeService _fees;
     private readonly IAppNavigation _nav;
+    private readonly IFeeReminderService _reminders;
+    private readonly INotificationService _notify;
 
-    public PendingFeesViewModel(IFeeService fees, IAppNavigation nav)
+    public PendingFeesViewModel(IFeeService fees, IAppNavigation nav, IFeeReminderService reminders, INotificationService notify)
     {
         _fees = fees;
         _nav = nav;
+        _reminders = reminders;
+        _notify = notify;
         Title = "Pending Fees";
     }
 
@@ -131,5 +136,16 @@ public partial class PendingFeesViewModel : ViewModelBase
     private void Collect(PendingFeeRow? row)
     {
         if (row is not null) _nav.ShowFeeCollection();
+    }
+
+    [RelayCommand]
+    private async Task SendReminderAsync(PendingFeeRow? row)
+    {
+        if (row is null) return;
+        var result = await _reminders.SendAsync(row, SmsReminderChannel.Sms);
+        await _notify.ShowToastAsync(
+            result.Success ? $"Reminder sent to {row.StudentName} ({result.Mobile})." : result.Detail,
+            !result.Success);
+        await LoadAsync();
     }
 }

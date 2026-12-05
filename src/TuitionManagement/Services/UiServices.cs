@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
+using TuitionManagement.Services.Logging;
 
 namespace TuitionManagement.Services;
 
@@ -37,7 +38,17 @@ public class ToastNotificationService : INotificationService
 {
     public async Task ShowToastAsync(string message, bool isError = false)
     {
-        var toast = Toast.Make(message, isError ? ToastDuration.Long : ToastDuration.Short);
-        await toast.Show();
+        try
+        {
+            var toast = Toast.Make(message, isError ? ToastDuration.Long : ToastDuration.Short);
+            await toast.Show();
+        }
+        catch (Exception ex)
+        {
+            // On unpackaged Windows builds AppNotificationManager.Show can throw
+            // ("Element not found"). The underlying operation already succeeded, so a
+            // toast failure must never surface as an error to the caller.
+            AppLog.Warn(nameof(ToastNotificationService), "Toast suppressed: " + ex.Message);
+        }
     }
 }

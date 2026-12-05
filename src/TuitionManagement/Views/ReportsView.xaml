@@ -12,13 +12,28 @@
         <!-- Controls -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
             <Grid x:Name="FilterBar" ColumnDefinitions="1.4*,*,90,90,*,Auto,Auto" ColumnSpacing="12">
-                <Picker Grid.Column="0" Title="Report" ItemsSource="{Binding ReportTypes}" SelectedItem="{Binding SelectedReportType}" />
-                <Picker Grid.Column="1" Title="Class" ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding ClassFilter}" />
-                <Picker Grid.Column="2" Title="Month" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
-                <Picker Grid.Column="3" Title="Year" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
-                <Picker Grid.Column="4" Title="Status" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" />
-                <Button Grid.Column="5" Text="Run" Command="{Binding LoadCommand}" />
-                <Button Grid.Column="6" Text="Export CSV"
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Report" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding ReportTypes}" SelectedItem="{Binding SelectedReportType}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Class" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding ClassFilter}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                    <Label Text="Month" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="3" Spacing="4">
+                    <Label Text="Year" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="4" Spacing="4">
+                    <Label Text="Status" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="5" Text="Run" VerticalOptions="End" Command="{Binding LoadCommand}" />
+                <Button Grid.Column="6" Text="Export CSV" VerticalOptions="End"
                         Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowDownload}"

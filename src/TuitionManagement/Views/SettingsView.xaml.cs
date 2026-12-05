@@ -32,6 +32,20 @@ public partial class SettingsView : ContentView
             SetEntryWidth(DefaultYearEntry, null);
             SetEntryWidth(ServerAddressEntry, null);
 
+            SmsGrid.ColumnDefinitions = Responsive.StarColumns(1);
+            SmsGrid.RowDefinitions = Responsive.AutoRows(6);
+            Responsive.Stack(SmsGrid);
+            SetEntryWidth(SmsGatewayEntry, null);
+            SetEntryWidth(SmsAuthKeyEntry, null);
+            SetEntryWidth(SmsSenderIdEntry, null);
+
+            WaGrid.ColumnDefinitions = Responsive.StarColumns(1);
+            WaGrid.RowDefinitions = Responsive.AutoRows(6);
+            Responsive.Stack(WaGrid);
+            SetEntryWidth(WaGatewayEntry, null);
+            SetEntryWidth(WaAuthKeyEntry, null);
+            SetEntryWidth(WaSenderIdEntry, null);
+
             PasswordGrid.ColumnDefinitions = Responsive.StarColumns(1);
             PasswordGrid.RowDefinitions = Responsive.AutoRows(6);
             Responsive.Stack(PasswordGrid);
@@ -52,6 +66,26 @@ public partial class SettingsView : ContentView
             Responsive.Place(PreferencesGrid, (0, 0, 1), (0, 1, 1), (1, 0, 1), (1, 1, 1));
             SetEntryWidth(DefaultYearEntry, 200);
             SetEntryWidth(ServerAddressEntry, 300);
+
+            SmsGrid.ColumnDefinitions = labelColumn;
+            SmsGrid.RowDefinitions = Responsive.AutoRows(3);
+            Responsive.Place(SmsGrid,
+                (0, 0, 1), (0, 1, 1),
+                (1, 0, 1), (1, 1, 1),
+                (2, 0, 1), (2, 1, 1));
+            SetEntryWidth(SmsGatewayEntry, 420);
+            SetEntryWidth(SmsAuthKeyEntry, 300);
+            SetEntryWidth(SmsSenderIdEntry, 200);
+
+            WaGrid.ColumnDefinitions = labelColumn;
+            WaGrid.RowDefinitions = Responsive.AutoRows(3);
+            Responsive.Place(WaGrid,
+                (0, 0, 1), (0, 1, 1),
+                (1, 0, 1), (1, 1, 1),
+                (2, 0, 1), (2, 1, 1));
+            SetEntryWidth(WaGatewayEntry, 420);
+            SetEntryWidth(WaAuthKeyEntry, 300);
+            SetEntryWidth(WaSenderIdEntry, 200);
 
             PasswordGrid.ColumnDefinitions = labelColumn;
             PasswordGrid.RowDefinitions = Responsive.AutoRows(3);

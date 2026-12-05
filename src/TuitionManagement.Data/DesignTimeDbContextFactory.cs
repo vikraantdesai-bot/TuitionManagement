@@ -26,10 +26,10 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
             .Build();
 
         var connectionString = config.GetConnectionString("DefaultConnection")
-            ?? "Server=localhost;Database=TuitionManagementDB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
+            ?? "Server=localhost;Port=3306;Database=TuitionManagementDB;User Id=root;Password=root;";
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(connectionString)
+            .UseMySQL(connectionString)
             .Options;
 
         return new AppDbContext(options);

@@ -37,11 +37,80 @@
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="SMS Gateway" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="Optional. Leave blank to run in log-only mode (messages are written to the log instead of sent). The URL is a template — {mobile}, {message}, {authkey} and {sender} are replaced at send time."
+                           Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
+                    <Grid x:Name="SmsGrid" ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Gateway URL" VerticalTextAlignment="Center" />
+                        <Entry x:Name="SmsGatewayEntry" Grid.Row="0" Grid.Column="1" Text="{Binding SmsGatewayUrl}"
+                               Placeholder="https://your-gateway/api?mobile={mobile}&amp;message={message}&amp;authkey={authkey}&amp;sender={sender}"
+                               Keyboard="Url" WidthRequest="420" HorizontalOptions="Start" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="Auth / API key" VerticalTextAlignment="Center" />
+                        <Entry x:Name="SmsAuthKeyEntry" Grid.Row="1" Grid.Column="1" Text="{Binding SmsAuthKey}"
+                               Placeholder="Your provider API key" WidthRequest="300" HorizontalOptions="Start" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="Sender ID" VerticalTextAlignment="Center" />
+                        <Entry x:Name="SmsSenderIdEntry" Grid.Row="2" Grid.Column="1" Text="{Binding SmsSenderId}"
+                               Placeholder="e.g. TXTLCL / your sender" WidthRequest="200" HorizontalOptions="Start" />
+                    </Grid>
+                    <Label Text="Saved with Save Preferences below." Style="{StaticResource StatLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="WhatsApp Gateway" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="Default: the Veers Academy WhatsApp Send API on this PC (http://192.168.1.7:8000/api/messages) - no auth key needed; if the PC's IP changes, update this. Any other URL is a GET template where {mobile}, {message}, {authkey} and {sender} are replaced at send time, e.g. CallMeBot (free): https://api.callmebot.com/whatsapp.php?phone={mobile}&amp;text={message}&amp;apikey={authkey}."
+                           Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
+                    <Grid x:Name="WaGrid" ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Gateway URL" VerticalTextAlignment="Center" />
+                        <Entry x:Name="WaGatewayEntry" Grid.Row="0" Grid.Column="1" Text="{Binding WhatsAppGatewayUrl}"
+                               Placeholder="http://192.168.1.7:8000/api/messages"
+                               Keyboard="Url" WidthRequest="420" HorizontalOptions="Start" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="Auth / API key" VerticalTextAlignment="Center" />
+                        <Entry x:Name="WaAuthKeyEntry" Grid.Row="1" Grid.Column="1" Text="{Binding WhatsAppAuthKey}"
+                               Placeholder="Your provider API key" WidthRequest="300" HorizontalOptions="Start" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="Sender ID" VerticalTextAlignment="Center" />
+                        <Entry x:Name="WaSenderIdEntry" Grid.Row="2" Grid.Column="1" Text="{Binding WhatsAppSenderId}"
+                               Placeholder="Optional (provider-specific)" WidthRequest="200" HorizontalOptions="Start" />
+                    </Grid>
+                    <Label Text="Saved with Save Preferences below." Style="{StaticResource StatLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Message Templates" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="Edit the SMS/WhatsApp text used for birthday wishes and fee reminders. Placeholders are replaced when sending: {name}, {age}, {amount}, {period}, {mobile}."
+                           Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
+                    <Label Text="Birthday wish template" Style="{StaticResource FieldLabel}" />
+                    <Editor Text="{Binding BirthdayTemplate}" HeightRequest="70" AutoSize="TextChanges" />
+                    <Label Text="Fee reminder template" Style="{StaticResource FieldLabel}" />
+                    <Editor Text="{Binding FeeReminderTemplate}" HeightRequest="70" AutoSize="TextChanges" />
+                    <HorizontalStackLayout>
+                        <Button Text="Save Templates" Command="{Binding SavePreferencesCommand}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Database" Style="{StaticResource SectionHeader}" Margin="0" />
                     <Label Text="Connection string is read from appsettings.json (never hard-coded)." Style="{StaticResource StatLabel}" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                         <Button Grid.Column="0" Text="Test Connection" Style="{StaticResource SecondaryButton}" Command="{Binding TestConnectionCommand}" />
                         <Label Grid.Column="1" Text="{Binding ConnectionStatus}" VerticalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" LineBreakMode="WordWrap" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsAdmin}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Database Backup" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="Creates a full MySQL backup (.sql) with every table and its data, views, stored procedures, functions and triggers, and saves it to Downloads. When connected through the API server, a copy is also kept in the server's Backups folder. Restore with MySQL Workbench or: mysql -u root -p &lt; file.sql"
+                           Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Button Grid.Column="0" Text="Backup Database" Command="{Binding BackupDatabaseCommand}" />
+                        <Label Grid.Column="1" Text="{Binding BackupStatus}" VerticalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" LineBreakMode="WordWrap" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>

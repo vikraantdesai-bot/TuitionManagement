@@ -8,17 +8,26 @@
              x:Class="TuitionManagement.Views.FeeCollectionView"
              x:DataType="vm:FeeCollectionViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
 
         <!-- Toolbar -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
             <Grid x:Name="FilterBar" ColumnDefinitions="*,120,120,Auto,Auto" ColumnSpacing="12">
-                <Entry Grid.Column="0" Placeholder="Search student…" Text="{Binding SearchTerm}"
-                       ReturnCommand="{Binding LoadCommand}" />
-                <Picker Grid.Column="1" Title="Month" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
-                <Picker Grid.Column="2" Title="Year" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
-                <Button Grid.Column="3" Text="Search" Command="{Binding LoadCommand}" />
-                <Button Grid.Column="4" Text="Generate Monthly Fees" Command="{Binding GenerateCommand}">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Search student" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Entry Placeholder="Name or admission no…" Text="{Binding SearchTerm}"
+                           ReturnCommand="{Binding LoadCommand}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Month" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                    <Label Text="Year" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="3" Text="Search" VerticalOptions="End" Command="{Binding LoadCommand}" />
+                <Button Grid.Column="4" Text="Generate Monthly Fees" VerticalOptions="End" Command="{Binding GenerateCommand}">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.CalendarAdd}" Color="White" Size="16" />
                     </Button.ImageSource>
@@ -29,7 +38,7 @@
         <!-- Payment panel -->
         <Border Grid.Row="1" Style="{StaticResource Card}" IsVisible="{Binding IsPaymentOpen}">
             <VerticalStackLayout Spacing="10">
-                <Label Text="Record Payment" Style="{StaticResource SectionHeader}" Margin="0" />
+                <Label Text="{Binding PaymentHeading}" Style="{StaticResource SectionHeader}" Margin="0" />
                 <Label Style="{StaticResource StatLabel}">
                     <Label.Text>
                         <MultiBinding StringFormat="{}{0}  •  {1}  •  Balance {2}">
@@ -39,6 +48,35 @@
                         </MultiBinding>
                     </Label.Text>
                 </Label>
+
+                <!-- Already-collected payments for this fee; each can be edited. -->
+                <VerticalStackLayout Spacing="6" IsVisible="{Binding FeePayments.Count, Converter={StaticResource HasValue}}">
+                    <Label Text="Collected payments" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <CollectionView ItemsSource="{Binding FeePayments}" HeightRequest="120">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:PaymentRow">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="4,6">
+                                    <Label Grid.Column="0" VerticalTextAlignment="Center">
+                                        <Label.Text>
+                                            <MultiBinding StringFormat="{}{0}  •  {1:dd MMM yyyy}  •  {2}">
+                                                <Binding Path="ReceiptNumber" />
+                                                <Binding Path="PaymentDate" />
+                                                <Binding Path="PaymentMode" />
+                                            </MultiBinding>
+                                        </Label.Text>
+                                    </Label>
+                                    <Label Grid.Column="1" Text="{Binding Amount, Converter={StaticResource Currency}}"
+                                           FontAttributes="Bold" VerticalTextAlignment="Center" />
+                                    <Button Grid.Column="2" Text="Edit" HeightRequest="32" FontSize="12"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding BindingContext.EditPaymentCommand, Source={RelativeSource AncestorType={x:Type views:FeeCollectionView}}}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
                 <Grid x:Name="PaymentGrid" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                     <VerticalStackLayout Grid.Column="0">
                         <Label Text="Amount *" Style="{StaticResource FieldLabel}" />
@@ -69,14 +107,29 @@
                        IsVisible="{Binding PaymentError, Converter={StaticResource StringNotEmpty}}" />
                 <HorizontalStackLayout Spacing="8">
                     <Button Text="Save Payment" Command="{Binding SavePaymentCommand}" />
+                    <Button Text="New Payment" Style="{StaticResource SecondaryButton}" Command="{Binding NewPaymentCommand}" />
                     <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding ClosePaymentCommand}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Border>
 
+        <!-- Fee reminder action -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Outstanding balances in this period can be reminded by SMS."
+                       Style="{StaticResource StatLabel}" VerticalTextAlignment="Center" />
+                <Button Grid.Column="1" Text="Send Fee Reminders" HeightRequest="38" FontSize="13"
+                        Command="{Binding SendFeeRemindersCommand}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Money}" Color="White" Size="15" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+        </Border>
+
         <!-- Wide table: header and rows share one horizontal scroller so columns stay aligned.
              WidthRequest is re-fit to the viewport by WideTable.Attach. -->
-        <ScrollView x:Name="TableScroller" Grid.Row="2" Orientation="Horizontal"
+        <ScrollView x:Name="TableScroller" Grid.Row="3" Orientation="Horizontal"
                     HorizontalScrollBarVisibility="Always">
             <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="1000">
 

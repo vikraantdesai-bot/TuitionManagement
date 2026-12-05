@@ -17,8 +17,8 @@
                 <VerticalStackLayout Spacing="14">
 
                     <Label Text="{x:Static app:Icons.Home}" FontFamily="Icons" FontSize="40"
-                           TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
-                    <Label Text="Tuition Management" Style="{StaticResource PageTitle}"
+                           TextColor="{StaticResource AccentDeep}" HorizontalOptions="Center" />
+                    <Label Text="Veers Academy" Style="{StaticResource PageTitle}"
                            HorizontalOptions="Center" />
                     <Label Text="Admin Console Sign In" Style="{StaticResource StatLabel}"
                            HorizontalOptions="Center" />
@@ -52,6 +52,27 @@
 
                     <Label Text="Default: admin / Admin@123" Style="{StaticResource StatLabel}"
                            HorizontalOptions="Center" Margin="0,6,0,0" />
+
+                    <!-- Server / database settings: reachable before login so a fresh APK can be
+                         pointed at the TuitionManagement.Api server (mobile has no direct DB access). -->
+                    <Button Text="Server settings" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ToggleServerPanelCommand}" Margin="0,12,0,0" />
+
+                    <VerticalStackLayout Spacing="10" IsVisible="{Binding IsServerPanelVisible}">
+                        <Label Text="Server / API address" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding ServerAddress}" Placeholder="http://10.0.2.2:5180" Keyboard="Url" />
+                        <Label Text="Android emulator: http://10.0.2.2:5180.  Phone/tablet: your PC's LAN address, e.g. http://192.168.1.10:5180 (the API must be running and reachable)."
+                               Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Text="Save" Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding SaveServerCommand}" />
+                            <Button Grid.Column="1" Text="Test Connection" Command="{Binding TestServerCommand}" />
+                        </Grid>
+                        <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Success}" LineBreakMode="WordWrap"
+                               IsVisible="{Binding ServerStatusIsError, Converter={StaticResource InverseBool}}" />
+                        <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap"
+                               IsVisible="{Binding ServerStatusIsError}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </Grid>

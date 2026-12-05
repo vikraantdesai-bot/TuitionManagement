@@ -17,7 +17,7 @@
     <Nullable>enable</Nullable>
     <EnableDefaultCssItems>false</EnableDefaultCssItems>
 
-    <ApplicationTitle>Tuition Management</ApplicationTitle>
+    <ApplicationTitle>Veers Academy</ApplicationTitle>
     <ApplicationId>com.academy.tuitionmanagement</ApplicationId>
     <ApplicationIdGuid>6F1E2C3A-9B47-4D5E-8A21-2C7F0B6D9E11</ApplicationIdGuid>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -37,12 +37,25 @@
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
   </PropertyGroup>
 
+  <!-- Release Android builds are signed with the Veers Academy keystore so sideloaded APKs carry a
+       consistent release certificate (installs cleanly; debug-signed APKs get blocked by Play Protect).
+       Keep veers-academy.keystore and its password safe — losing them means no APK updates. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release'">
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)veers-academy.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>veersacademy</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>VeersAcademy@2026</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>VeersAcademy@2026</AndroidSigningStorePass>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- App Icon -->
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+    <MauiIcon Include="Resources\AppIcon\appicon.png" Color="#1E2A5A" />
 
     <!-- Splash Screen -->
-    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+    <!-- Splash artwork has an opaque white background (Veers Academy logo), so the splash
+         background is white to blend with it; navy would show it as a white square. -->
+    <MauiSplashScreen Include="Resources\Splash\splash.png" Color="#FFFFFF" BaseSize="192,192" />
 
     <!-- Images -->
     <MauiImage Include="Resources\Images\*" />
@@ -55,6 +68,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
@@ -62,6 +76,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
   <ItemGroup>
@@ -71,9 +86,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-    <!-- Only the Windows desktop build talks to SQL Server directly. Android/iOS
+    <!-- Only the Windows desktop build talks to MySQL directly. Android/iOS
          reach the same database through TuitionManagement.Api over HTTP, so EF Core
-         and Microsoft.Data.SqlClient are deliberately kept out of those targets. -->
+         and the MySQL connector are deliberately kept out of those targets. -->
     <ProjectReference Include="..\TuitionManagement.Data\TuitionManagement.Data.csproj" />
   </ItemGroup>
 

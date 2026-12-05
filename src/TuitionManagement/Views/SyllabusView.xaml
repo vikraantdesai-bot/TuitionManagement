@@ -32,6 +32,8 @@
                         <Picker ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding NewClassName}" />
                         <Label Text="Subject" Style="{StaticResource FieldLabel}" />
                         <Picker ItemsSource="{Binding SubjectOptions}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding NewSubject}" />
+                        <Label Text="Board" Style="{StaticResource FieldLabel}" />
+                        <Picker ItemsSource="{Binding Boards}" SelectedItem="{Binding NewBoard}" />
                         <Label Text="Academic Year" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding NewAcademicYear}" />
                         <Label Text="Description" Style="{StaticResource FieldLabel}" />
@@ -74,7 +76,11 @@
         <!-- Right: tree -->
         <Border x:Name="RightPane" Grid.Column="1" Style="{StaticResource Card}" Padding="18">
             <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
-                <Label Grid.Row="0" Text="Chapters &amp; Topics" Style="{StaticResource SectionHeader}" Margin="0" />
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Label Grid.Column="0" Text="Chapters &amp; Topics" Style="{StaticResource SectionHeader}" Margin="0" VerticalTextAlignment="Center" />
+                    <Button Grid.Column="1" Text="Import Files" Command="{Binding ImportFilesCommand}"
+                            IsEnabled="{Binding SelectedSyllabus, Converter={StaticResource HasValue}}" />
+                </Grid>
 
                 <!-- Full-width rows keep the buttons reachable on phones. -->
                 <VerticalStackLayout Grid.Row="1" Spacing="8">
@@ -86,9 +92,55 @@
                         <Entry Grid.Column="0" Placeholder="New topic (for selected chapter)…" Text="{Binding NewTopicName}" />
                         <Button Grid.Column="1" Text="Add Topic" Command="{Binding AddTopicCommand}" />
                     </Grid>
+                    <!-- Editing the number and name of the tapped chapter, the same way Add Topic
+                         acts on the selection. The number is the "Chapter N" label; the list order
+                         is separate and unchanged. -->
+                    <Label Text="{Binding SelectedChapter.ChapterName, StringFormat='Edit chapter: {0}'}"
+                           Style="{StaticResource StatLabel}" FontSize="12"
+                           IsVisible="{Binding SelectedChapter, Converter={StaticResource HasValue}}" />
+                    <Grid ColumnDefinitions="70,*,Auto" ColumnSpacing="10">
+                        <Entry Grid.Column="0" Placeholder="No." Keyboard="Numeric" Text="{Binding EditChapterNumber}" />
+                        <Entry Grid.Column="1" Placeholder="Chapter name" Text="{Binding EditChapterName}" />
+                        <Button Grid.Column="2" Text="Update" Command="{Binding UpdateChapterCommand}"
+                                IsEnabled="{Binding SelectedChapter, Converter={StaticResource HasValue}}" />
+                    </Grid>
                 </VerticalStackLayout>
 
-                <CollectionView Grid.Row="2" ItemsSource="{Binding Chapters}" SelectedItem="{Binding SelectedChapter}" SelectionMode="Single">
+                <Grid Grid.Row="2">
+
+                <!-- Import review: everything found across the picked files, before it is written. -->
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" IsVisible="{Binding HasImportPreview}">
+                    <Label Grid.Row="0" Text="{Binding ImportSummary}" FontAttributes="Bold" />
+                    <Label Grid.Row="1" Text="{Binding ImportWarnings}" TextColor="{StaticResource Danger}" FontSize="12"
+                           IsVisible="{Binding ImportWarnings, Converter={StaticResource StringNotEmpty}}" />
+                    <ScrollView Grid.Row="2">
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ImportPreview}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="m:SyllabusImportChapter">
+                                    <Border Style="{StaticResource Card}" Padding="12">
+                                        <VerticalStackLayout Spacing="4">
+                                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="15" />
+                                            <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Topics}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <Label Text="{Binding .}" FontSize="13" Padding="14,1,0,1" />
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <HorizontalStackLayout Grid.Row="3" Spacing="8">
+                        <Button Text="Add to Syllabus" Command="{Binding ConfirmImportCommand}" />
+                        <Button Text="Discard" Style="{StaticResource SecondaryButton}" Command="{Binding CancelImportCommand}" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <CollectionView ItemsSource="{Binding Chapters}" SelectedItem="{Binding SelectedChapter}" SelectionMode="Single"
+                                IsVisible="{Binding HasImportPreview, Converter={StaticResource InverseBool}}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="m:SyllabusChapter">
                             <VerticalStackLayout Spacing="6" Padding="0,8">
@@ -128,6 +180,8 @@
                         <Label Text="Select a syllabus and add chapters." Padding="20" TextColor="{StaticResource TextSecondary}" />
                     </CollectionView.EmptyView>
                 </CollectionView>
+
+                </Grid>
             </Grid>
         </Border>
     </Grid>

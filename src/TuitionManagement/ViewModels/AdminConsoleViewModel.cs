@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TuitionManagement.Services;
+using TuitionManagement.Services.Logging;
 using TuitionManagement.Views;
 
 namespace TuitionManagement.ViewModels;
@@ -45,6 +46,7 @@ public partial class AdminConsoleViewModel : ViewModelBase, IAppNavigation
 
         Menu.Add(Header("Student Management"));
         Menu.Add(Item("Student Details", Icons.Person, ShowStudents));
+        Menu.Add(Item("New Registration", Icons.Add, ShowRegistration));
 
         Menu.Add(Header("Fee Management"));
         Menu.Add(Item("Fee Collection", Icons.Money, ShowFeeCollection));
@@ -55,9 +57,13 @@ public partial class AdminConsoleViewModel : ViewModelBase, IAppNavigation
         Menu.Add(Item("Subject Master", Icons.Book, ShowSubjects));
         Menu.Add(Item("Syllabus Management", Icons.BookOpen, ShowSyllabus));
         Menu.Add(Item("Student Syllabus Status", Icons.ClipboardTask, () => ShowStudentSyllabus()));
+        Menu.Add(Item("Attendance", Icons.Checkmark, ShowAttendance));
+        Menu.Add(Item("Attendance Report", Icons.History, ShowAttendanceReport));
 
         Menu.Add(Header("Workspace"));
         Menu.Add(Item("Reports", Icons.DocumentTable, ShowReports));
+        Menu.Add(Item("Message Center", Icons.CalendarAdd, ShowSms));
+        Menu.Add(Item("System Logs", Icons.Eye, ShowLogs));
         Menu.Add(Item("Settings", Icons.Settings, ShowSettings));
         Menu.Add(Item("Logout", Icons.SignOut, async () => await LogoutAsync()));
     }
@@ -81,15 +87,24 @@ public partial class AdminConsoleViewModel : ViewModelBase, IAppNavigation
 
     private async Task NavigateToAsync<T>(object? parameter) where T : class
     {
-        var vm = _services.GetRequiredService<T>();
-        CurrentViewModel = vm;
-        CurrentPageTitle = vm is IAdminPage page ? page.Title : typeof(T).Name;
-        if (vm is IAdminPage p) await p.OnNavigatedToAsync(parameter);
+        try
+        {
+            var vm = _services.GetRequiredService<T>();
+            CurrentViewModel = vm;
+            CurrentPageTitle = vm is IAdminPage page ? page.Title : typeof(T).Name;
+            if (vm is IAdminPage p) await p.OnNavigatedToAsync(parameter);
+        }
+        catch (Exception ex)
+        {
+            // These calls are fire-and-forget, so without this the page would silently stay put.
+            AppLog.Error(nameof(AdminConsoleViewModel), $"Could not open {typeof(T).Name}: {ex.Message}", ex);
+        }
     }
 
     // ---- IAppNavigation ----
     public void ShowDashboard() => _ = NavigateToAsync<DashboardViewModel>(null);
     public void ShowStudents() => _ = NavigateToAsync<StudentsViewModel>(null);
+    public void ShowRegistration() => _ = NavigateToAsync<RegistrationViewModel>(null);
     public void ShowStudentEditor(int? studentId) => _ = NavigateToAsync<StudentEditorViewModel>(studentId ?? 0);
     public void ShowStudentProfile(int studentId) => _ = NavigateToAsync<StudentProfileViewModel>(studentId);
     public void ShowSubjects() => _ = NavigateToAsync<SubjectsViewModel>(null);
@@ -98,8 +113,12 @@ public partial class AdminConsoleViewModel : ViewModelBase, IAppNavigation
     public void ShowPendingFees() => _ = NavigateToAsync<PendingFeesViewModel>(null);
     public void ShowSyllabus() => _ = NavigateToAsync<SyllabusViewModel>(null);
     public void ShowStudentSyllabus(int? studentId = null) => _ = NavigateToAsync<StudentSyllabusViewModel>(studentId ?? 0);
+    public void ShowAttendance() => _ = NavigateToAsync<AttendanceViewModel>(null);
+    public void ShowAttendanceReport() => _ = NavigateToAsync<AttendanceReportViewModel>(null);
     public void ShowReports() => _ = NavigateToAsync<ReportsViewModel>(null);
     public void ShowSettings() => _ = NavigateToAsync<SettingsViewModel>(null);
+    public void ShowLogs() => _ = NavigateToAsync<LogsViewModel>(null);
+    public void ShowSms() => _ = NavigateToAsync<SmsViewModel>(null);
 
     [RelayCommand]
     private async Task LogoutAsync()

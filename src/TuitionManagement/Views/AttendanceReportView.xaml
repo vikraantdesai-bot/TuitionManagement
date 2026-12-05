@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:m="clr-namespace:TuitionManagement.Models;assembly=TuitionManagement.Shared"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.AttendanceReportView"
+             x:DataType="vm:AttendanceReportViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{DynamicResource PagePadding}" RowSpacing="14">
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
+            <Grid x:Name="FilterBar" ColumnDefinitions="150,110,*,Auto,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Month" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Year" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                    <Label Text="Class" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding SelectedClass}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="3" Text="Refresh" Style="{StaticResource SecondaryButton}"
+                        VerticalOptions="End" Command="{Binding LoadCommand}" />
+                <Button Grid.Column="4" Text="Export PDF" VerticalOptions="End"
+                        Command="{Binding ExportPdfCommand}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowDownload}" Color="White" Size="16" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Totals -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,10">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="{Binding Heading}" FontAttributes="Bold" />
+                <Label Text="{Binding Summary}" Style="{StaticResource StatLabel}" />
+                <Label Text="{Binding ExportMessage}" Style="{StaticResource StatLabel}"
+                       IsVisible="{Binding ExportMessage, Converter={StaticResource StringNotEmpty}}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Monthly totals per student. The day-by-day sheet is the PDF export. -->
+        <ScrollView x:Name="TableScroller" Grid.Row="2" Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Always">
+            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="820">
+
+                <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,10">
+                    <Grid ColumnDefinitions="200,120,55,45,45,45,45,60,55" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="3" Text="Present" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="4" Text="Absent" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="5" Text="Late" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="6" Text="Leave" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="7" Text="Marked" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="8" Text="%" Style="{StaticResource TableHeader}" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <CollectionView ItemsSource="{Binding Rows}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:AttendanceMonthRow">
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="200,120,55,45,45,45,45,60,55" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding StudentName}" FontAttributes="Bold"
+                                               VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding Present}" VerticalTextAlignment="Center"
+                                               TextColor="{StaticResource Success}" />
+                                        <Label Grid.Column="4" Text="{Binding Absent}" VerticalTextAlignment="Center"
+                                               TextColor="{StaticResource Danger}" />
+                                        <Label Grid.Column="5" Text="{Binding Late}" VerticalTextAlignment="Center"
+                                               TextColor="{StaticResource Warning}" />
+                                        <Label Grid.Column="6" Text="{Binding Leave}" VerticalTextAlignment="Center"
+                                               TextColor="{StaticResource Primary}" />
+                                        <Label Grid.Column="7" Text="{Binding Marked}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="8" Text="{Binding Percent, StringFormat='{0:0.#}'}"
+                                               FontAttributes="Bold" VerticalTextAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No students in this selection."
+                                   HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                       Color="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Grid>
+        </ScrollView>
+    </Grid>
+</ContentView>

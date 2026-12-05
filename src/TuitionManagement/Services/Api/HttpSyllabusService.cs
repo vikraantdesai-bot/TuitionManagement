@@ -34,8 +34,8 @@ public sealed class HttpSyllabusService : ISyllabusService
     public async Task<int> AddChapterAsync(int syllabusId, string name, int? order, CancellationToken ct = default) =>
         (await _api.PostAsync<IdResponse>($"api/syllabi/{syllabusId}/chapters", new { Name = name, Order = order }, ct)).Id;
 
-    public Task UpdateChapterAsync(SyllabusChapter chapter, CancellationToken ct = default) =>
-        _api.PutAsync($"api/chapters/{chapter.ChapterId}", chapter, ct);
+    public Task UpdateChapterAsync(int chapterId, string name, int chapterNumber, CancellationToken ct = default) =>
+        _api.PutAsync($"api/chapters/{chapterId}/details", new { Name = name, ChapterNumber = chapterNumber }, ct);
 
     public Task DeleteChapterAsync(int chapterId, CancellationToken ct = default) =>
         _api.DeleteAsync($"api/chapters/{chapterId}", ct);

@@ -122,6 +122,30 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Attendance: current month totals plus the last few marked days. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Attendance" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="{Binding AttendanceSummary}" />
+                    <CollectionView ItemsSource="{Binding Attendance}" HeightRequest="190">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:AttendanceRow">
+                                <Grid ColumnDefinitions="95,80,*" ColumnSpacing="10" Padding="0,3">
+                                    <Label Grid.Column="0" Text="{Binding AttendanceDate, StringFormat='{0:dd MMM yyyy}'}" />
+                                    <Label Grid.Column="1" Text="{Binding StatusLabel}" FontAttributes="Bold"
+                                           TextColor="{Binding Status, Converter={StaticResource AttendanceStatusColor}}" />
+                                    <Label Grid.Column="2" Text="{Binding Note}" Style="{StaticResource StatLabel}"
+                                           LineBreakMode="TailTruncation" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No attendance recorded yet." Style="{StaticResource StatLabel}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Fee history preview -->
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">

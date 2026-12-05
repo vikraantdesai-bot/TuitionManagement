@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:views="clr-namespace:TuitionManagement.Views"
+             xmlns:m="clr-namespace:TuitionManagement.Models;assembly=TuitionManagement.Shared"
+             xmlns:app="clr-namespace:TuitionManagement"
+             x:Class="TuitionManagement.Views.SmsView"
+             x:DataType="vm:SmsViewModel">
+
+    <ScrollView Padding="{DynamicResource PagePadding}">
+        <VerticalStackLayout Spacing="18">
+
+            <Border Style="{StaticResource Card}" Padding="16,12">
+                <Label Text="{Binding GatewayStatus}" Style="{StaticResource StatLabel}" />
+            </Border>
+
+            <!-- Test message -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Send a Test Message" Style="{StaticResource SectionHeader}" Margin="0" />
+
+                    <Label Text="Mobile number" Style="{StaticResource FieldLabel}" />
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <Entry Grid.Column="0" Text="{Binding TestMobile}" Placeholder="e.g. 9876543210"
+                               Keyboard="Telephone" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Test SMS" HeightRequest="38" FontSize="13"
+                                Command="{Binding SendTestSmsCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Navigation}" Color="White" Size="15" />
+                            </Button.ImageSource>
+                        </Button>
+                        <Button Grid.Column="2" Text="Test WhatsApp" HeightRequest="38" FontSize="13"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding SendTestWhatsAppCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Navigation}" Color="White" Size="15" />
+                            </Button.ImageSource>
+                        </Button>
+                    </Grid>
+
+                    <Label Text="Message" Style="{StaticResource FieldLabel}" />
+                    <Editor Text="{Binding TestMessage}" HeightRequest="80" AutoSize="TextChanges"
+                            Placeholder="Type the test message to send" />
+
+                    <Label Text="{Binding TestResult}" TextColor="{StaticResource Success}" LineBreakMode="WordWrap"
+                           IsVisible="{Binding TestResultIsError, Converter={StaticResource InverseBool}}" />
+                    <Label Text="{Binding TestResult}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap"
+                           IsVisible="{Binding TestResultIsError}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Birthday wishes -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Birthday Wishes (next 7 days)" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <Button Grid.Column="1" Text="All SMS" HeightRequest="38" FontSize="13"
+                                Command="{Binding SendAllBirthdayWishesCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.CalendarAdd}" Color="White" Size="15" />
+                            </Button.ImageSource>
+                        </Button>
+                        <Button Grid.Column="2" Text="All WhatsApp" HeightRequest="38" FontSize="13"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding SendAllBirthdayWishesWhatsAppCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.CalendarAdd}" Color="White" Size="15" />
+                            </Button.ImageSource>
+                        </Button>
+                    </Grid>
+                    <CollectionView ItemsSource="{Binding Birthdays}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BirthdayRow">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="12" Padding="2,8">
+                                    <Border Grid.Column="0" Style="{StaticResource IconBadge}" WidthRequest="38" HeightRequest="38"
+                                            BackgroundColor="{StaticResource PrimarySoft}">
+                                        <Label FontFamily="Icons" Text="{x:Static app:Icons.Person}" FontSize="17"
+                                               TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{Binding FullName}" FontAttributes="Bold" />
+                                        <Label Text="{Binding MobileNumber}" Style="{StaticResource StatLabel}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding DisplayDate}" VerticalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}" />
+                                    <Border Grid.Column="3" Padding="10,4" VerticalOptions="Center" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 10"
+                                            BackgroundColor="{StaticResource WarningSoft}">
+                                        <Label Text="{Binding When}" FontSize="12" TextColor="{StaticResource Warning}" />
+                                    </Border>
+                                    <Button Grid.Column="4" Text="SMS" HeightRequest="34" FontSize="13"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding BindingContext.SendBirthdayWishCommand, Source={RelativeSource AncestorType={x:Type views:SmsView}}}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="5" Text="WhatsApp" HeightRequest="34" FontSize="13"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding BindingContext.SendBirthdayWishWhatsAppCommand, Source={RelativeSource AncestorType={x:Type views:SmsView}}}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No birthdays in the next 7 days." Padding="20,10"
+                                   TextColor="{StaticResource TextSecondary}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Fee reminders -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Fee Reminders (outstanding)" Style="{StaticResource SectionHeader}" Margin="0" />
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="Month" Style="{StaticResource FieldLabel}" Margin="0" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" Title="All months"
+                                ItemsSource="{Binding FeeReminderMonths}"
+                                SelectedItem="{Binding SelectedFeeReminderMonth}" />
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="All SMS" HeightRequest="38" FontSize="13"
+                                Command="{Binding SendAllFeeRemindersCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Money}" Color="White" Size="15" />
+                            </Button.ImageSource>
+                        </Button>
+                        <Button Text="All WhatsApp" HeightRequest="38" FontSize="13"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding SendAllFeeRemindersWhatsAppCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Money}" Color="White" Size="15" />
+                            </Button.ImageSource>
+                        </Button>
+                    </HorizontalStackLayout>
+
+                    <CollectionView ItemsSource="{Binding FeeReminders}" HeightRequest="340">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:PendingFeeRow">
+                                <!-- Stacked rows: on a phone the old single-line layout squeezed the
+                                     student name to zero width, so the name and actions get their own rows. -->
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto"
+                                      ColumnSpacing="12" RowSpacing="6" Padding="2,8">
+                                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource IconBadge}"
+                                            WidthRequest="38" HeightRequest="38" VerticalOptions="Start"
+                                            BackgroundColor="{StaticResource DangerSoft}">
+                                        <Label FontFamily="Icons" Text="{x:Static app:Icons.Hourglass}" FontSize="17"
+                                               TextColor="{StaticResource Danger}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{Binding StudentName}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding MobileNumber}" Style="{StaticResource StatLabel}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding Period}" FontSize="12" VerticalOptions="Center"
+                                               TextColor="{StaticResource TextSecondary}" />
+                                        <Label Grid.Column="1" Text="{Binding Outstanding, Converter={StaticResource Currency}}"
+                                               FontSize="12" FontAttributes="Bold" VerticalOptions="Center"
+                                               TextColor="{StaticResource Danger}" />
+                                        <Label Grid.Column="2" Text="{Binding ReminderLabel}" FontSize="11"
+                                               HorizontalOptions="End" VerticalOptions="Center"
+                                               LineBreakMode="TailTruncation" TextColor="{StaticResource TextSecondary}" />
+                                    </Grid>
+                                    <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Spacing="8">
+                                        <Button Text="SMS" HeightRequest="32" FontSize="12" Padding="12,0"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding BindingContext.SendFeeReminderCommand, Source={RelativeSource AncestorType={x:Type views:SmsView}}}"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="WhatsApp" HeightRequest="32" FontSize="12" Padding="12,0"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding BindingContext.SendFeeReminderWhatsAppCommand, Source={RelativeSource AncestorType={x:Type views:SmsView}}}"
+                                                CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No outstanding fees for the selected month." Padding="20,10"
+                                   TextColor="{StaticResource TextSecondary}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

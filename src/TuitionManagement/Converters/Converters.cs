@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Logging;
 using TuitionManagement.Models;
 
 namespace TuitionManagement.Converters;
@@ -97,6 +98,36 @@ public class TopicStatusConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>Maps an AttendanceStatus (or null for "not marked") to a display color.</summary>
+public class AttendanceStatusToColorConverter : IValueConverter
+{
+    public static Color Of(AttendanceStatus? status) => status switch
+    {
+        AttendanceStatus.Present => Color.FromArgb("#15803D"),
+        AttendanceStatus.Absent => Color.FromArgb("#DC2626"),
+        AttendanceStatus.Late => Color.FromArgb("#EA580C"),
+        AttendanceStatus.Leave => Color.FromArgb("#1D4ED8"),
+        _ => Color.FromArgb("#5B6B84")
+    };
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Of(value as AttendanceStatus?);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>
+/// Opacity for one status chip: the bound status matches the chip's status (the converter
+/// parameter) at full strength, every other chip fades back.
+/// </summary>
+public class AttendanceChipOpacityConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value?.ToString() == parameter?.ToString() ? 1.0 : 0.3;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Converts a 0-100 percentage into a 0-1 value for ProgressBar.Progress.</summary>
 public class PercentToProgressConverter : IValueConverter
 {
@@ -110,5 +141,22 @@ public class EnumEqualsConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value?.ToString() == parameter?.ToString();
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>Maps a log level to a badge color for the Logs screen.</summary>
+public class LogLevelToColorConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is LogLevel level ? level switch
+        {
+            LogLevel.Critical => Color.FromArgb("#7F1D1D"),
+            LogLevel.Error => Color.FromArgb("#DC2626"),
+            LogLevel.Warning => Color.FromArgb("#D97706"),
+            LogLevel.Information => Color.FromArgb("#2563EB"),
+            LogLevel.Debug => Color.FromArgb("#0EA5E9"),
+            _ => Color.FromArgb("#64748B")
+        } : Color.FromArgb("#64748B");
+
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

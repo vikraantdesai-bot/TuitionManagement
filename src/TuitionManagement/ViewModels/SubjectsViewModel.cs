@@ -33,6 +33,7 @@ public partial class SubjectsViewModel : ViewModelBase
     [ObservableProperty] private string? validationMessage;
 
     public Array ActiveFilters { get; } = new bool?[] { null, true, false };
+    public Array Boards { get; } = Enum.GetValues(typeof(SubjectBoard));
 
     public override async Task OnNavigatedToAsync(object? parameter) => await LoadAsync();
 
@@ -51,7 +52,7 @@ public partial class SubjectsViewModel : ViewModelBase
     private void New()
     {
         IsNew = true;
-        Draft = new Subject { IsActive = true };
+        Draft = new Subject { IsActive = true, Board = SubjectBoard.CBSE };
         ValidationMessage = null;
         IsEditing = true;
     }
@@ -67,6 +68,7 @@ public partial class SubjectsViewModel : ViewModelBase
             SubjectCode = subject.SubjectCode,
             SubjectName = subject.SubjectName,
             ClassName = subject.ClassName,
+            Board = subject.Board,
             Description = subject.Description,
             Fee = subject.Fee,
             IsActive = subject.IsActive

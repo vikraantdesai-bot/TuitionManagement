@@ -13,11 +13,17 @@
         <!-- Toolbar -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
             <Grid x:Name="FilterBar" ColumnDefinitions="2*,*,Auto,Auto" ColumnSpacing="12">
-                <Entry Grid.Column="0" Placeholder="Search subject or code…" Text="{Binding SearchTerm}"
-                       ReturnCommand="{Binding LoadCommand}" />
-                <Picker Grid.Column="1" Title="Active" ItemsSource="{Binding ActiveFilters}" SelectedItem="{Binding ActiveFilter}" />
-                <Button Grid.Column="2" Text="Search" Command="{Binding LoadCommand}" />
-                <Button Grid.Column="3" Text="Add Subject" Command="{Binding NewCommand}">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Search" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Entry Placeholder="Subject or code…" Text="{Binding SearchTerm}"
+                           ReturnCommand="{Binding LoadCommand}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Status" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding ActiveFilters}" SelectedItem="{Binding ActiveFilter}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="Search" VerticalOptions="End" Command="{Binding LoadCommand}" />
+                <Button Grid.Column="3" Text="Add Subject" VerticalOptions="End" Command="{Binding NewCommand}">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Add}" Color="White" Size="16" />
                     </Button.ImageSource>
@@ -39,14 +45,18 @@
                         <Entry Text="{Binding Draft.SubjectName}" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="2">
+                        <Label Text="Board *" Style="{StaticResource FieldLabel}" />
+                        <Picker ItemsSource="{Binding Boards}" SelectedItem="{Binding Draft.Board}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="0" Grid.Row="1">
                         <Label Text="Class (optional)" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding Draft.ClassName}" />
                     </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Column="0" Grid.Row="1">
+                    <VerticalStackLayout Grid.Column="1" Grid.Row="1">
                         <Label Text="Monthly Fee" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding Draft.Fee}" Keyboard="Numeric" />
                     </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2">
+                    <VerticalStackLayout Grid.Column="2" Grid.Row="1">
                         <Label Text="Description" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding Draft.Description}" />
                     </VerticalStackLayout>
@@ -65,17 +75,18 @@
         <!-- Wide table: see WideTable.Attach. -->
         <ScrollView x:Name="TableScroller" Grid.Row="2" Orientation="Horizontal"
                     HorizontalScrollBarVisibility="Always">
-            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="1040">
+            <Grid x:Name="TableHost" RowDefinitions="Auto,*" RowSpacing="14" WidthRequest="1200">
 
                 <!-- Header -->
                 <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,10">
-                    <Grid ColumnDefinitions="*,2*,*,0.9*,0.7*,1.4*" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="*,2*,*,*,0.9*,0.7*,1.4*" ColumnSpacing="10">
                         <Label Grid.Column="0" Text="Code" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="1" Text="Subject Name" Style="{StaticResource TableHeader}" />
-                        <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
-                        <Label Grid.Column="3" Text="Fee / Month" Style="{StaticResource TableHeader}" />
-                        <Label Grid.Column="4" Text="Status" Style="{StaticResource TableHeader}" />
-                        <Label Grid.Column="5" Text="Actions" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="2" Text="Board" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="3" Text="Class" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="4" Text="Fee / Month" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="5" Text="Status" Style="{StaticResource TableHeader}" />
+                        <Label Grid.Column="6" Text="Actions" Style="{StaticResource TableHeader}" />
                     </Grid>
                 </Border>
 
@@ -85,13 +96,14 @@
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="m:Subject">
                                 <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
-                                    <Grid ColumnDefinitions="*,2*,*,0.9*,0.7*,1.4*" ColumnSpacing="10">
+                                    <Grid ColumnDefinitions="*,2*,*,*,0.9*,0.7*,1.4*" ColumnSpacing="10">
                                         <Label Grid.Column="0" Text="{Binding SubjectCode}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="1" Text="{Binding SubjectName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
-                                        <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
-                                        <Label Grid.Column="3" Text="{Binding Fee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
-                                        <Label Grid.Column="4" Text="{Binding IsActive, StringFormat='{0}'}" VerticalTextAlignment="Center" />
-                                        <HorizontalStackLayout Grid.Column="5" Spacing="6" VerticalOptions="Center">
+                                        <Label Grid.Column="2" Text="{Binding Board}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="4" Text="{Binding Fee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="5" Text="{Binding IsActive, StringFormat='{0}'}" VerticalTextAlignment="Center" />
+                                        <HorizontalStackLayout Grid.Column="6" Spacing="6" VerticalOptions="Center">
                                             <Button Text="Edit" HeightRequest="34" FontSize="13"
                                                     Command="{Binding BindingContext.EditCommand, Source={RelativeSource AncestorType={x:Type views:SubjectsView}}}"
                                                     CommandParameter="{Binding .}" />

@@ -116,6 +116,7 @@ CREATE TABLE dbo.Subjects
     SubjectCode  NVARCHAR(20)   NOT NULL,
     SubjectName  NVARCHAR(100)  NOT NULL,
     ClassName    NVARCHAR(30)   NULL,
+    Board        NVARCHAR(20)   NOT NULL CONSTRAINT DF_Subjects_Board DEFAULT (N'CBSE'),
     Description  NVARCHAR(500)  NULL,
     Fee          DECIMAL(12,2)  NOT NULL CONSTRAINT DF_Subjects_Fee DEFAULT (0),
     IsActive     BIT            NOT NULL CONSTRAINT DF_Subjects_IsActive DEFAULT (1),
@@ -149,6 +150,7 @@ CREATE TABLE dbo.Syllabus
     SyllabusId    INT            IDENTITY(1,1) NOT NULL,
     ClassName     NVARCHAR(30)   NOT NULL,
     SubjectId     INT            NOT NULL,
+    Board         NVARCHAR(20)   NOT NULL CONSTRAINT DF_Syllabus_Board DEFAULT (N'CBSE'),
     AcademicYear  NVARCHAR(20)   NOT NULL,
     Description   NVARCHAR(500)  NULL,
     CreatedDate   DATETIME2(3)   NOT NULL CONSTRAINT DF_Syllabus_CreatedDate DEFAULT (SYSUTCDATETIME()),
@@ -189,6 +191,7 @@ CREATE TABLE dbo.StudentTopicProgress
     StudentId    INT            NOT NULL,
     TopicId      INT            NOT NULL,
     Status       NVARCHAR(20)   NOT NULL CONSTRAINT DF_StudentTopicProgress_Status DEFAULT (N'NotStarted'),
+    Remarks      NVARCHAR(500)  NULL,
     UpdatedDate  DATETIME2(3)   NOT NULL CONSTRAINT DF_StudentTopicProgress_UpdatedDate DEFAULT (SYSUTCDATETIME()),
     UpdatedBy    NVARCHAR(50)   NULL,
     CONSTRAINT PK_StudentTopicProgress PRIMARY KEY CLUSTERED (ProgressId),
@@ -262,6 +265,41 @@ CREATE INDEX IX_StudentFees_Status        ON dbo.StudentFees (PaymentStatus);
 CREATE INDEX IX_FeePayments_StudentFee    ON dbo.FeePayments (StudentFeeId);
 CREATE INDEX IX_FeePayments_Student       ON dbo.FeePayments (StudentId);
 CREATE INDEX IX_FeePayments_Date          ON dbo.FeePayments (PaymentDate);
+GO
+
+/* One reminder attempt per student per month. Stores the exact wording that was sent
+   (or would have been sent), the delivery result and who triggered it. */
+CREATE TABLE dbo.SmsReminders
+(
+    SmsReminderId     INT            IDENTITY(1,1) NOT NULL,
+    StudentId         INT            NOT NULL,
+    FeeMonth          INT            NOT NULL,
+    FeeYear           INT            NOT NULL,
+    StudentFeeId      INT            NULL,
+    AmountDue         DECIMAL(12,2)  NOT NULL CONSTRAINT DF_SmsReminders_AmountDue DEFAULT (0),
+    MobileNumber      NVARCHAR(20)   NOT NULL CONSTRAINT DF_SmsReminders_Mobile DEFAULT (N''),
+    Message           NVARCHAR(500)  NOT NULL CONSTRAINT DF_SmsReminders_Message DEFAULT (N''),
+    Channel           NVARCHAR(20)   NOT NULL CONSTRAINT DF_SmsReminders_Channel DEFAULT (N'SMS'),
+    Status            NVARCHAR(20)   NOT NULL CONSTRAINT DF_SmsReminders_Status DEFAULT (N'Failed'),
+    ProviderMessageId NVARCHAR(100)  NULL,
+    ErrorDetail       NVARCHAR(500)  NULL,
+    SentAtUtc         DATETIME2(3)   NULL,
+    SentBy            NVARCHAR(50)   NULL,
+    CreatedUtc        DATETIME2(3)   NOT NULL CONSTRAINT DF_SmsReminders_CreatedUtc DEFAULT (SYSUTCDATETIME()),
+    ModifiedUtc       DATETIME2(3)   NOT NULL CONSTRAINT DF_SmsReminders_ModifiedUtc DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_SmsReminders PRIMARY KEY CLUSTERED (SmsReminderId),
+    CONSTRAINT FK_SmsReminders_Students FOREIGN KEY (StudentId) REFERENCES dbo.Students (StudentId) ON DELETE CASCADE,
+    -- NO ACTION rather than SET NULL: Students already cascades into StudentFees,
+    -- so SET NULL would be a second (rejected) cascade path.
+    CONSTRAINT FK_SmsReminders_StudentFees FOREIGN KEY (StudentFeeId) REFERENCES dbo.StudentFees (StudentFeeId) ON DELETE NO ACTION,
+    CONSTRAINT UQ_SmsReminders_Student_Period UNIQUE (StudentId, FeeYear, FeeMonth),
+    CONSTRAINT CK_SmsReminders_Month CHECK (FeeMonth BETWEEN 1 AND 12),
+    CONSTRAINT CK_SmsReminders_Status CHECK (Status IN (N'Sent', N'Failed', N'FeesNotGenerated', N'NoDues', N'NotConfigured'))
+);
+GO
+
+CREATE INDEX IX_SmsReminders_Student ON dbo.SmsReminders (StudentId);
+CREATE INDEX IX_SmsReminders_Period  ON dbo.SmsReminders (FeeYear, FeeMonth);
 GO
 
 /* =============================================================================

@@ -13,17 +13,24 @@
         <!-- Toolbar -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
             <Grid x:Name="FilterBar" ColumnDefinitions="2*,*,*,Auto,Auto" ColumnSpacing="12">
-                <Entry Grid.Column="0" Placeholder="Search name, admission no, mobile, class…"
-                       Text="{Binding SearchTerm}" ReturnCommand="{Binding LoadCommand}" />
-                <Picker Grid.Column="1" Title="Status" ItemsSource="{Binding StatusOptions}"
-                        SelectedItem="{Binding StatusFilter}" />
-                <Picker Grid.Column="2" Title="Class" ItemsSource="{Binding ClassNames}"
-                        SelectedItem="{Binding ClassFilter}" />
-                <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Search" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Entry Placeholder="Name, admission no, mobile, class…"
+                           Text="{Binding SearchTerm}" ReturnCommand="{Binding LoadCommand}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Status" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding StatusFilter}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                    <Label Text="Class" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding ClassNames}" SelectedItem="{Binding ClassFilter}" />
+                </VerticalStackLayout>
+                <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="End" Padding="0,0,0,10">
                     <CheckBox IsChecked="{Binding IncludeInactive}" />
                     <Label Text="Include inactive" VerticalTextAlignment="Center" FontSize="13" />
                 </HorizontalStackLayout>
-                <HorizontalStackLayout Grid.Column="4" Spacing="8">
+                <HorizontalStackLayout Grid.Column="4" Spacing="8" VerticalOptions="End">
                     <Button Text="Search" Command="{Binding LoadCommand}" />
                     <Button Text="Add Student" Command="{Binding AddCommand}">
                         <Button.ImageSource>
@@ -60,10 +67,16 @@
                             <DataTemplate x:DataType="m:Student">
                                 <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
                                     <Grid ColumnDefinitions="2*,1.2*,0.5*,*,0.8*,0.8*,1.5*" ColumnSpacing="10">
-                                        <VerticalStackLayout Grid.Column="0" Spacing="0">
-                                            <Label Text="{Binding FullName}" FontAttributes="Bold" />
-                                            <Label Text="{Binding GuardianName, StringFormat='Guardian: {0}'}" Style="{StaticResource StatLabel}" FontSize="12" />
-                                        </VerticalStackLayout>
+                                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <Border Grid.Column="0" Style="{StaticResource Avatar}">
+                                                <Label FontFamily="Icons" Text="{x:Static app:Icons.Person}" FontSize="18"
+                                                       TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                                <Label Text="{Binding FullName}" FontAttributes="Bold" />
+                                                <Label Text="{Binding GuardianName, StringFormat='Guardian: {0}'}" Style="{StaticResource StatLabel}" FontSize="12" />
+                                            </VerticalStackLayout>
+                                        </Grid>
                                         <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="3" Text="{Binding MobileNumber}" VerticalTextAlignment="Center" />

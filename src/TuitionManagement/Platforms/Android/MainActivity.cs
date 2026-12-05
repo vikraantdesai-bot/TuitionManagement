@@ -19,4 +19,10 @@ public class MainActivity : MauiAppCompatActivity
         base.OnResume();
         Platform.OnResume(this);
     }
+
+    public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+    {
+        Platforms.Android.NativeSmsSender.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
 }

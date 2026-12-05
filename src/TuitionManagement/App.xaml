@@ -17,8 +17,11 @@
             <conv:PaymentStatusToColorConverter x:Key="PaymentStatusColor" />
             <conv:StudentStatusToColorConverter x:Key="StudentStatusColor" />
             <conv:TopicStatusConverter x:Key="TopicStatusConv" />
+            <conv:AttendanceStatusToColorConverter x:Key="AttendanceStatusColor" />
+            <conv:AttendanceChipOpacityConverter x:Key="ChipOpacity" />
             <conv:PercentToProgressConverter x:Key="PercentToProgress" />
             <conv:EnumEqualsConverter x:Key="EnumEquals" />
+            <conv:LogLevelToColorConverter x:Key="LogLevelColor" />
             <conv:ViewLocator x:Key="ViewLocator" />
         </ResourceDictionary>
     </Application.Resources>

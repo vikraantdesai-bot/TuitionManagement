@@ -7,7 +7,7 @@ public partial class SubjectsView : ContentView
     public SubjectsView()
     {
         InitializeComponent();
-        WideTable.Attach(TableScroller, TableHost, 1040);
+        WideTable.Attach(TableScroller, TableHost, 1200);
     }
 
     protected override void OnSizeAllocated(double width, double height)
@@ -32,7 +32,7 @@ public partial class SubjectsView : ContentView
 
             EditorGrid.RowSpacing = 10;
             EditorGrid.ColumnDefinitions = Responsive.StarColumns(1);
-            EditorGrid.RowDefinitions = Responsive.AutoRows(5);
+            EditorGrid.RowDefinitions = Responsive.AutoRows(6);
             Responsive.Stack(EditorGrid);
         }
         else
@@ -46,7 +46,7 @@ public partial class SubjectsView : ContentView
             EditorGrid.RowSpacing = 0;
             EditorGrid.ColumnDefinitions = Responsive.StarColumns(3);
             EditorGrid.RowDefinitions = Responsive.AutoRows(2);
-            Responsive.Place(EditorGrid, (0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 0, 1), (1, 1, 2));
+            Responsive.Place(EditorGrid, (0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 0, 1), (1, 1, 1), (1, 2, 1));
         }
     }
 }

@@ -12,13 +12,25 @@
         <!-- Filters -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16">
             <Grid x:Name="FilterBar" ColumnDefinitions="2*,Auto,*,*,*,Auto" ColumnSpacing="12">
-                <Entry Grid.Column="0" Placeholder="Search student to filter…" Text="{Binding StudentSearch}"
-                       ReturnCommand="{Binding SearchStudentCommand}" />
-                <Button Grid.Column="1" Text="Find" Style="{StaticResource SecondaryButton}" Command="{Binding SearchStudentCommand}" />
-                <Picker Grid.Column="2" Title="Mode" ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding ModeFilter}" />
-                <DatePicker Grid.Column="3" Date="{Binding FromDate}" />
-                <DatePicker Grid.Column="4" Date="{Binding ToDate}" />
-                <HorizontalStackLayout Grid.Column="5" Spacing="8">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Student" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Entry Placeholder="Search student to filter…" Text="{Binding StudentSearch}"
+                           ReturnCommand="{Binding SearchStudentCommand}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Find" VerticalOptions="End" Style="{StaticResource SecondaryButton}" Command="{Binding SearchStudentCommand}" />
+                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                    <Label Text="Mode" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding ModeFilter}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="3" Spacing="4">
+                    <Label Text="From date" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <DatePicker Date="{Binding FromDate}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="4" Spacing="4">
+                    <Label Text="To date" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <DatePicker Date="{Binding ToDate}" />
+                </VerticalStackLayout>
+                <HorizontalStackLayout Grid.Column="5" Spacing="8" VerticalOptions="End">
                     <Button Text="Apply" Command="{Binding LoadCommand}" />
                     <Button Text="All" Style="{StaticResource SecondaryButton}" Command="{Binding ClearStudentCommand}" />
                 </HorizontalStackLayout>

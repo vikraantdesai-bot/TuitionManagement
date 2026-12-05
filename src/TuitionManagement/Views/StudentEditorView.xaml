@@ -24,6 +24,17 @@
             <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
                    IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}" />
 
+            <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}"
+                    BackgroundColor="#FEF2F2" Stroke="{StaticResource Danger}" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10" Padding="14,10">
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="{x:Static app:Icons.Delete}" FontFamily="Icons" TextColor="{StaticResource Danger}"
+                           FontSize="16" VerticalTextAlignment="Center" />
+                    <Label Text="{Binding ErrorMessage, StringFormat='Could not save: {0}'}"
+                           TextColor="{StaticResource Danger}" VerticalTextAlignment="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Personal Details" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />

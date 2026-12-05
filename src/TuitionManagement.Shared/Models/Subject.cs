@@ -8,6 +8,7 @@ public class Subject
     public string SubjectCode { get; set; } = string.Empty;
     public string SubjectName { get; set; } = string.Empty;
     public string? ClassName { get; set; }
+    public SubjectBoard Board { get; set; } = SubjectBoard.CBSE;
     public string? Description { get; set; }
     public decimal Fee { get; set; }
     public bool IsActive { get; set; } = true;

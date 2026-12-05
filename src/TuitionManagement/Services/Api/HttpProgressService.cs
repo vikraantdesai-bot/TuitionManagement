@@ -15,8 +15,11 @@ public sealed class HttpProgressService : IProgressService
     public Task<IReadOnlyList<ChapterProgressItem>> GetTopicTreeAsync(int studentId, int syllabusId, CancellationToken ct = default) =>
         _api.GetAsync<IReadOnlyList<ChapterProgressItem>>($"api/progress/students/{studentId}/syllabi/{syllabusId}/topics", ct);
 
-    public Task SetTopicStatusAsync(int studentId, int topicId, TopicStatus status, CancellationToken ct = default) =>
-        _api.PostAsync($"api/progress/students/{studentId}/topics/{topicId}/status", new { Status = status }, ct);
+    public Task SetTopicStatusAsync(int studentId, int topicId, TopicStatus status, string? remarks, CancellationToken ct = default) =>
+        _api.PostAsync($"api/progress/students/{studentId}/topics/{topicId}/status", new { Status = status, Remarks = remarks }, ct);
+
+    public Task SetChapterStatusAsync(int studentId, int chapterId, TopicStatus status, string? remarks, CancellationToken ct = default) =>
+        _api.PostAsync($"api/progress/students/{studentId}/chapters/{chapterId}/status", new { Status = status, Remarks = remarks }, ct);
 
     public async Task<IReadOnlyList<int>> GetSyllabusIdsForStudentAsync(int studentId, CancellationToken ct = default) =>
         (await _api.GetAsync<ValueResponse<List<int>>>($"api/progress/students/{studentId}/syllabus-ids", ct)).Value;

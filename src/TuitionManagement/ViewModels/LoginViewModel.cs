@@ -22,6 +22,12 @@ public partial class LoginViewModel : ViewModelBase
 
         RememberMe = _settings.RememberUsername;
         if (RememberMe) Username = _settings.RememberedUsername;
+        ServerAddress = _settings.ApiBaseUrl;
+#if ANDROID
+        // On a fresh APK the database server must be pointed at the API before login can work,
+        // so show the database settings panel expanded by default on Android.
+        IsServerPanelVisible = true;
+#endif
     }
 
     [ObservableProperty] private string username = string.Empty;
@@ -30,10 +36,58 @@ public partial class LoginViewModel : ViewModelBase
     [ObservableProperty] private string? validationMessage;
     [ObservableProperty] private bool isPasswordVisible;
 
+    // Server/DB settings, reachable before login so a fresh APK can be pointed at the
+    // API server (mobile reaches the database only through TuitionManagement.Api).
+    [ObservableProperty] private string serverAddress = string.Empty;
+    [ObservableProperty] private bool isServerPanelVisible;
+    [ObservableProperty] private string? serverStatus;
+    [ObservableProperty] private bool serverStatusIsError;
+
+    [RelayCommand]
+    private void ToggleServerPanel() => IsServerPanelVisible = !IsServerPanelVisible;
+
+    [RelayCommand]
+    private void SaveServer()
+    {
+        var address = ServerAddress?.Trim() ?? string.Empty;
+        if (address.Length == 0)
+        {
+            ServerStatusIsError = true;
+            ServerStatus = "Enter the server address.";
+            return;
+        }
+
+        _settings.ApiBaseUrl = address;
+        ServerAddress = _settings.ApiBaseUrl;
+        ServerStatusIsError = false;
+        ServerStatus = $"Saved. The app will connect to {_settings.ApiBaseUrl}.";
+    }
+
+    [RelayCommand]
+    private async Task TestServerAsync()
+    {
+        SaveServer();
+        if (ServerStatusIsError) return;
+
+        ServerStatus = $"Testing {_settings.ApiBaseUrl}…";
+        var (ok, detail) = await _auth.TestConnectionAsync();
+        ServerStatusIsError = !ok;
+        ServerStatus = detail;
+    }
+
     [RelayCommand]
     private async Task LoginAsync()
     {
         ValidationMessage = null;
+
+        // Persist a typed-but-unsaved address: otherwise Sign In keeps using the previous
+        // default (10.0.2.2 on Android) and fails with "cannot reach the server".
+        var typedAddress = ServerAddress?.Trim() ?? string.Empty;
+        if (typedAddress.Length > 0 && !string.Equals(typedAddress.TrimEnd('/'), _settings.ApiBaseUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            _settings.ApiBaseUrl = typedAddress;
+            ServerAddress = _settings.ApiBaseUrl;
+        }
 
         if (string.IsNullOrWhiteSpace(Username))
         {

@@ -5,6 +5,7 @@ namespace TuitionManagement.Api.Endpoints;
 
 public sealed record ValidateSyllabusRequest(Syllabus Syllabus, bool IsNew);
 public sealed record AddChapterRequest(string Name, int? Order);
+public sealed record ChapterDetailsRequest(string? Name, int? ChapterNumber);
 public sealed record AddTopicRequest(string Name, string? Description, int? Order);
 
 public static class SyllabusEndpoints
@@ -37,11 +38,18 @@ public static class SyllabusEndpoints
             int syllabusId, AddChapterRequest request, ISyllabusService syllabi, CancellationToken ct) =>
             Results.Ok(new IdResponse(await syllabi.AddChapterAsync(syllabusId, request.Name, request.Order, ct))));
 
-        api.MapPut("/chapters/{chapterId:int}", async (
-            int chapterId, SyllabusChapter chapter, ISyllabusService syllabi, CancellationToken ct) =>
+        api.MapPut("/chapters/{chapterId:int}/details", async (
+            int chapterId, ChapterDetailsRequest request, ISyllabusService syllabi, CancellationToken ct) =>
         {
-            chapter.ChapterId = chapterId;
-            await syllabi.UpdateChapterAsync(chapter, ct);
+            var name = request.Name?.Trim();
+            if (string.IsNullOrEmpty(name))
+                return Results.BadRequest(new { detail = "Chapter name is required." });
+            if (name.Length > 200)
+                return Results.BadRequest(new { detail = "Chapter names are limited to 200 characters." });
+            if (request.ChapterNumber is not { } number || number < 1 || number > 9999)
+                return Results.BadRequest(new { detail = "Chapter number must be between 1 and 9999." });
+
+            await syllabi.UpdateChapterAsync(chapterId, name, number, ct);
             return Results.NoContent();
         });
 

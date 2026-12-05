@@ -7,7 +7,7 @@ public partial class PendingFeesView : ContentView
     public PendingFeesView()
     {
         InitializeComponent();
-        WideTable.Attach(TableScroller, TableHost, 1120);
+        WideTable.Attach(TableScroller, TableHost, 1280);
     }
 
     protected override void OnSizeAllocated(double width, double height)

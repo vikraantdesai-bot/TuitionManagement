@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Security.AccessControl;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -18,22 +20,22 @@ public static class JwtTokenFactory
     /// <summary>Minimum size for an HMAC-SHA256 signing key.</summary>
     public const int MinimumKeyLength = 32;
 
+    /// <summary>File that holds the generated signing key when Jwt:Key is not configured.</summary>
+    public const string KeyFileName = "jwt-signing.key";
+
     /// <summary>
-    /// Reads <c>Jwt</c> from configuration. A missing key is generated per process so the
-    /// API can start without a secret in source; configure Jwt:Key to keep sessions valid
-    /// across restarts.
+    /// Reads <c>Jwt</c> from configuration. When Jwt:Key is blank, a random key is generated
+    /// once and kept in <see cref="KeyFileName"/> under <paramref name="keyFolder"/>, so
+    /// sessions survive service restarts and updates without a secret in source.
     /// </summary>
-    public static JwtOptions ReadOptions(IConfiguration configuration, ILogger logger)
+    public static JwtOptions ReadOptions(IConfiguration configuration, ILogger logger, string keyFolder)
     {
         var section = configuration.GetSection("Jwt");
         var key = section["Key"];
 
         if (string.IsNullOrWhiteSpace(key))
         {
-            key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
-            logger.LogWarning(
-                "Jwt:Key is not configured. A random signing key was generated for this process, " +
-                "so everyone must sign in again after the API restarts. Set Jwt__Key to make it stable.");
+            key = LoadOrCreateKey(Path.Combine(keyFolder, KeyFileName), logger);
         }
         else if (key.Length < MinimumKeyLength)
         {
@@ -46,6 +48,53 @@ public static class JwtTokenFactory
             section["Issuer"] ?? "TuitionManagement.Api",
             section["Audience"] ?? "TuitionManagement",
             section.GetValue("ExpiryHours", 12d));
+    }
+
+    private static string LoadOrCreateKey(string path, ILogger logger)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                var existing = File.ReadAllText(path).Trim();
+                if (existing.Length >= MinimumKeyLength) return existing;
+            }
+
+            var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+            WriteProtected(path, key);
+            logger.LogInformation("Generated a JWT signing key and saved it to {Path}.", path);
+            return key;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex,
+                "Could not read or save {Path}. Using a per-process signing key, so everyone must " +
+                "sign in again after the API restarts. Set Jwt__Key to make it stable.", path);
+            return Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+        }
+    }
+
+    /// <summary>Writes the key readable only by SYSTEM, Administrators and the current account.</summary>
+    private static void WriteProtected(string path, string content)
+    {
+        var security = new FileSecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        foreach (var sid in new[]
+                 {
+                     new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
+                     new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+                     WindowsIdentity.GetCurrent().User,
+                 })
+        {
+            if (sid is null) continue;
+            security.AddAccessRule(new FileSystemAccessRule(sid, FileSystemRights.FullControl, AccessControlType.Allow));
+        }
+
+        if (File.Exists(path)) File.Delete(path);
+        using var stream = new FileInfo(path).Create(
+            FileMode.CreateNew, FileSystemRights.FullControl, FileShare.None, 4096, FileOptions.None, security);
+        using var writer = new StreamWriter(stream);
+        writer.Write(content);
     }
 
     public static LoginResponse Create(User user, JwtOptions options)

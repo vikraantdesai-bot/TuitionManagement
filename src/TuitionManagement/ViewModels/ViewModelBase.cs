@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using TuitionManagement.Services.Logging;
 
 namespace TuitionManagement.ViewModels;
 
@@ -14,6 +15,7 @@ public interface IAppNavigation
 {
     void ShowDashboard();
     void ShowStudents();
+    void ShowRegistration();
     void ShowStudentEditor(int? studentId);
     void ShowStudentProfile(int studentId);
     void ShowSubjects();
@@ -22,8 +24,12 @@ public interface IAppNavigation
     void ShowPendingFees();
     void ShowSyllabus();
     void ShowStudentSyllabus(int? studentId = null);
+    void ShowAttendance();
+    void ShowAttendanceReport();
     void ShowReports();
     void ShowSettings();
+    void ShowLogs();
+    void ShowSms();
 }
 
 public partial class ViewModelBase : ObservableObject, IAdminPage
@@ -50,6 +56,7 @@ public partial class ViewModelBase : ObservableObject, IAdminPage
         }
         catch (Exception ex)
         {
+            AppLog.Error(GetType().Name, "Operation failed: " + ex.Message, ex);
             ErrorMessage = ex.Message;
         }
         finally

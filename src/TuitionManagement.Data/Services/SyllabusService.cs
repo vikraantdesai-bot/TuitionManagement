@@ -63,9 +63,17 @@ public class SyllabusService : ISyllabusService
         return chapter.ChapterId;
     }
 
-    public async Task UpdateChapterAsync(SyllabusChapter chapter, CancellationToken ct = default)
+    /// <summary>Editing a chapter loads the stored row instead of attaching the caller's copy,
+    /// so a detached chapter (with its topic graph) can never be written back wholesale.</summary>
+    public async Task UpdateChapterAsync(int chapterId, string name, int chapterNumber, CancellationToken ct = default)
     {
-        _db.SyllabusChapters.Update(chapter);
+        var trimmed = name.Trim();
+        var chapter = await _db.SyllabusChapters.FirstOrDefaultAsync(c => c.ChapterId == chapterId, ct);
+        if (chapter is null) return;
+        if (chapter.ChapterName == trimmed && chapter.ChapterNumber == chapterNumber) return;
+
+        chapter.ChapterName = trimmed;
+        chapter.ChapterNumber = chapterNumber;
         await _db.SaveChangesAsync(ct);
     }
 
@@ -73,8 +81,43 @@ public class SyllabusService : ISyllabusService
     {
         var chapter = await _db.SyllabusChapters.FirstOrDefaultAsync(c => c.ChapterId == chapterId, ct);
         if (chapter is null) return;
+
+        var syllabusId = chapter.SyllabusId;
         _db.SyllabusChapters.Remove(chapter);
+
+        // The row is only deleted on SaveChanges, so the query still sees it and drops it by id.
+        // Listing order is kept and the gaps close, so the remaining chapters become 1..N and
+        // DisplayOrder is set to the same rank to keep "Chapter N" matching the Nth row shown.
+        var orderedIds = await _db.SyllabusChapters
+            .Where(c => c.SyllabusId == syllabusId && c.ChapterId != chapterId)
+            .OrderBy(c => c.DisplayOrder).ThenBy(c => c.ChapterNumber).ThenBy(c => c.ChapterId)
+            .Select(c => c.ChapterId)
+            .ToListAsync(ct);
+
+        using var transaction = await _db.Database.BeginTransactionAsync(ct);
         await _db.SaveChangesAsync(ct);
+        await ApplyRanksAsync(syllabusId, orderedIds, ct);
+        await transaction.CommitAsync(ct);
+    }
+
+    /// <summary>Writes 1..N over the chapters in the order given. UQ_SyllabusChapters_Number is
+    /// enforced per statement rather than per transaction, so a straight pass aborts as soon as a
+    /// rank lands on a number a not-yet-rewritten row still holds; parking every row at
+    /// 1000000 + ChapterId first (a range no write path can put a real number in) leaves all the
+    /// ranks free.</summary>
+    private async Task ApplyRanksAsync(int syllabusId, IReadOnlyList<int> orderedChapterIds, CancellationToken ct)
+    {
+        if (orderedChapterIds.Count == 0) return;
+
+        await _db.Database.ExecuteSqlAsync(
+            $"UPDATE `SyllabusChapters` SET `ChapterNumber` = 1000000 + `ChapterId` WHERE `SyllabusId` = {syllabusId}", ct);
+
+        for (var i = 0; i < orderedChapterIds.Count; i++)
+        {
+            var rank = i + 1;
+            await _db.Database.ExecuteSqlAsync(
+                $"UPDATE `SyllabusChapters` SET `ChapterNumber` = {rank}, `DisplayOrder` = {rank} WHERE `ChapterId` = {orderedChapterIds[i]}", ct);
+        }
     }
 
     public async Task<int> AddTopicAsync(int chapterId, string name, string? description, int? order, CancellationToken ct = default)
