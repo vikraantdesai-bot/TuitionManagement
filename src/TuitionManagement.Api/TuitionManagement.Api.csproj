@@ -11,7 +11,7 @@
     <!-- Bump Version for every release: the installer takes its version from here and
          upgrades an older install in place. Full file metadata also helps antivirus
          reputation checks. -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Company>Veers Academy</Company>
     <Product>Veers Academy API</Product>
     <AssemblyTitle>Veers Academy API Service</AssemblyTitle>

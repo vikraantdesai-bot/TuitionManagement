@@ -23,11 +23,14 @@ public static class SyllabusOutlineParser
     private static readonly Regex SectionWord = new(
         @"^\s*section\s*[0-9a-z]{1,3}\b\s*[:\-\u2013\u2014.)]*\s*(?<name>.*)$", Options);
 
+    /// <summary>A digit in ASCII or Devanagari (Marathi/Hindi books print १, २, ३…).</summary>
+    private const string Digit = @"[0-9\u0966-\u096F]";
+
     private static readonly Regex SubNumber = new(
-        @"^(?<num>[0-9]{1,2}(?:\.[0-9]{1,2})+)\s*[.)]?\s+(?<name>\S.*)$");
+        $@"^(?<num>{Digit}{{1,2}}(?:\.{Digit}{{1,2}})+)\s*[.)]?\s+(?<name>\S.*)$");
 
     private static readonly Regex TopNumber = new(
-        @"^(?<num>[0-9]{1,2})\s*[.)]\s+(?<name>\S.*)$");
+        $@"^(?<num>{Digit}{{1,2}})\s*[.)]\s+(?<name>\S.*)$");
 
     private static readonly Regex Bullet = new(
         @"^[\u2022\u25cf\u25cb\u25aa\u25ab\u2023\u2043\-\u2013\u2014*]\s*(?<name>.+)$");
@@ -36,7 +39,7 @@ public static class SyllabusOutlineParser
         @"^\(?(?<letter>[a-hj-z])[.)]\s+(?<name>\S.*)$", RegexOptions.IgnoreCase);
 
     private static readonly Regex PageNoise = new(
-        @"^(?:page\s*)?[0-9]{1,3}\.?$|^page\s+[0-9]+\s+of\s+[0-9]+$", RegexOptions.IgnoreCase);
+        $@"^(?:page\s*)?{Digit}{{1,3}}\.?$|^page\s+[0-9]+\s+of\s+[0-9]+$", RegexOptions.IgnoreCase);
 
     /// <summary>
     /// Front-matter page numbers printed in a column of their own ("iii", "xvi"). Lower-case only:
@@ -49,17 +52,43 @@ public static class SyllabusOutlineParser
         Options);
 
     private static readonly Regex NumberPrefix = new(
-        @"^(?:[0-9]{1,2}(?:\.[0-9]{1,2})*[.)]?|[a-hj-z][.)])\s+", RegexOptions.IgnoreCase);
+        $@"^(?:{Digit}{{1,2}}(?:\.{Digit}{{1,2}})*[.)]?|[a-hj-z][.)])\s+", RegexOptions.IgnoreCase);
 
     private static readonly Regex BulletLead = new(
         @"^[\u2022\u25cf\u25cb\u25aa\u25ab\u2023\u2043*\u00b7\u2013\u2014-]\s*", Options);
 
     /// <summary>An entry and its page number: "Notice Writing .... 17", "Nouns  35", "Tenses .58".</summary>
     private static readonly Regex EntryWithPage = new(
-        @"^(?<name>.*?)(?:\s*\.{1,}\s*|\s\u2026+\s*|\s{2,}|\s+)(?<page>[0-9]{1,4})\s*$", Options);
+        $@"^(?<name>.*?)(?:\s*\.{{1,}}\s*|\s\u2026+\s*|\s{{2,}}|\s+)(?<page>{Digit}{{1,4}})\s*$", Options);
 
+    /// <summary>Contents headings, including Marathi/Hindi ones (अनुक्रमणिका, विषयसूची…).</summary>
     private static readonly Regex ContentsHeading = new(
-        @"^(?:contents|index|table of contents)$", Options);
+        @"^(?:contents|index|table of contents|\u0905\u0928\u0941\u0915\u094d\u0930\u092e\u0923\u093f\u0915\u093e|\u0905\u0928\u0941\u0915\u094d\u0930\u092e\u093e\u0923\u093f\u0915\u093e|\u0905\u0928\u0941\u0915\u094d\u0930\u092e\u0923\u0940|\u0905\u0928\u0941\u0915\u094d\u0930\u092e|\u0935\u093f\u0937\u092f\s?\u0938\u0942\u091a\u0940|\u092a\u093e\u0920\s?\u0938\u0942\u091a\u0940)$", Options);
+
+    /// <summary>A cell that is only a page number: digits, or a lower-case roman numeral (front matter).</summary>
+    private static readonly Regex PageCell = new($@"^(?:{Digit}{{1,4}}|[ivxlcdm]{{1,7}})\.?$");
+
+    /// <summary>A cell that is only an entry number: "7.", "(3)", "४.".</summary>
+    private static readonly Regex NumberCell = new($@"^\(?{Digit}{{1,3}}[.)]?$");
+
+    /// <summary>Leading entry number on a title: "7. ", "(3) ", "४. ".</summary>
+    private static readonly Regex LeadingNumber = new($@"^\(?{Digit}{{1,3}}\s*[.)]\s*");
+
+    /// <summary>A theme/part band that groups the numbered lessons under it.</summary>
+    private static readonly Regex GroupHeading = new(
+        @"^(?:theme|block|strand)\s+(?:[a-z]|[0-9]{1,2}|[ivx]{1,4})\b", Options);
+
+    /// <summary>"Part I - Evelyn Glennie": a part of the chapter above (an all-caps PART band is a group heading instead).</summary>
+    private static readonly Regex PartLine = new(@"^part\s+(?:[a-z]|[0-9]{1,2}|[ivx]{1,4})\b", Options);
+
+    /// <summary>Book front and back matter: listed on a contents page, never taught as a lesson.</summary>
+    private static readonly string[] FrontBackMatter =
+    {
+        "foreword", "preface", "letter to the student", "a letter to the student", "your journey through this book",
+        "about the book", "about this book", "how to use this book", "note to the teacher", "note for the teacher",
+        "a note for the teachers", "acknowledgements", "acknowledgments", "glossary", "image credits",
+        "photo credits", "bibliography", "references", "answers", "answer key", "appendix",
+    };
 
     /// <summary>Titles to ignore on a contents page, including the "No." column header.</summary>
     private static readonly Regex ColumnHeader = new(
@@ -70,6 +99,8 @@ public static class SyllabusOutlineParser
         "prescribed book", "question paper design", "internal assessment", "academic year",
         "maximum marks", "time allowed", "marks distribution", "course structure",
         "page no", "published by", "chapter name", "s.no", "sl.no", "topic name",
+        // Marathi/Hindi contents column headers: "अ.क्र", "पाठाचे नाव", "पृष्ठ क्र.".
+        "\u0905.\u0915\u094d\u0930", "\u092a\u093e\u0920\u093e\u091a\u0947 \u0928\u093e\u0935", "\u092a\u0943\u0937\u094d\u0920 \u0915\u094d\u0930", "\u0905\u0928\u0941\u0915\u094d\u0930\u092e\u093e\u0902\u0915",
     };
 
     /// <summary>Study aids that repeat under every entry; they are topics, never chapters.</summary>
@@ -87,6 +118,9 @@ public static class SyllabusOutlineParser
         var lines = JoinSplitHeadings(
             SplitLines(text).Select(Clean).Where(line => line.Length > 0).ToList());
         if (IsContentsPage(lines)) return ParseContents(lines);
+
+        // Tabs mark table columns (see OcrWordLayout); outside a contents page they are just spaces.
+        lines = lines.Select(line => line.Replace('\t', ' ')).ToList();
 
         SyllabusImportChapter? current = null;
         var currentNumber = 0;
@@ -110,7 +144,7 @@ public static class SyllabusOutlineParser
             if (top.Success && IsChapterLine(top, current, currentNumber, lines, i))
             {
                 current = AddChapter(result, CleanName(top.Groups["name"].Value));
-                currentNumber = int.Parse(top.Groups["num"].Value, System.Globalization.CultureInfo.InvariantCulture);
+                currentNumber = int.Parse(ToAsciiDigits(top.Groups["num"].Value), System.Globalization.CultureInfo.InvariantCulture);
                 continue;
             }
 
@@ -132,19 +166,36 @@ public static class SyllabusOutlineParser
     /// <summary>
     /// Reads a contents/index page: each listed entry becomes a chapter, because that is what
     /// the teacher then plans lessons against. Repeated study aids (CBSE Focus and friends)
-    /// become topics of the entry above them.
+    /// become topics of the entry above them. Group bands ("THEME A — ...") and front/back
+    /// matter (Foreword, Glossary) are not lessons and are left out; a title that wraps onto a
+    /// second line is joined back together.
     /// </summary>
     private static List<SyllabusImportChapter> ParseContents(List<string> lines)
     {
         var result = new List<SyllabusImportChapter>();
         SyllabusImportChapter? current = null;
+        var previousWasChapter = false;
 
-        foreach (var line in lines)
+        // Anything above the "Contents" heading is the book's title band, not an entry.
+        var headingAt = lines.Take(3).ToList().FindIndex(line =>
+            ContentsHeading.IsMatch(Scrub(BulletLead.Replace(line.Replace('\t', ' '), string.Empty))));
+        if (headingAt > 0) lines = lines.Skip(headingAt).ToList();
+
+        var rows = lines.Where(line => !IsNoise(line)).Select(ReadRow).ToList();
+        // When most lessons are numbered, an unnumbered all-caps band without a page number is a
+        // group heading above them, not a lesson of its own.
+        var numbered = rows.Count(row => LeadingNumber.IsMatch(row.Entry));
+
+        foreach (var (rawEntry, pageNumber) in rows)
         {
-            if (IsNoise(line)) continue;
+            var entry = rawEntry;
+            if (entry.Length == 0 || ColumnHeader.IsMatch(entry) || ContentsHeading.IsMatch(entry)) continue;
 
-            var (entry, pageNumber) = SplitEntry(line);
-            if (entry.Length == 0 || ColumnHeader.IsMatch(entry)) continue;
+            if (IsFrontBackMatter(entry) || IsGroupHeading(entry, pageNumber, numbered))
+            {
+                previousWasChapter = false;
+                continue;
+            }
 
             var heading = ChapterWord.Match(entry);
             var topic = TopicWord.Match(entry);
@@ -157,9 +208,18 @@ public static class SyllabusOutlineParser
                 if (entry.Length == 0) continue;
             }
 
-            if (IsSubItem(entry))
+            // Study aids, and "Part I - Evelyn Glennie" under a chapter, belong to the chapter above.
+            if (IsSubItem(entry) || (current is not null && PartLine.IsMatch(entry)))
             {
                 if (current is not null) AddTopic(current, entry);
+                previousWasChapter = false;
+                continue;
+            }
+
+            // "in Rural Areas" under "11. Grassroots Democracy — Part 2: Local Government".
+            if (previousWasChapter && current is not null && StartsLowerCase(entry))
+            {
+                current.Name = CleanName($"{current.Name} {entry}");
                 continue;
             }
 
@@ -168,17 +228,132 @@ public static class SyllabusOutlineParser
             // behind the chapter above them as topics.
             var isChapter = pageNumber is not null ||
                             heading.Success || topic.Success || section.Success ||
+                            LeadingNumber.IsMatch(entry) ||
                             LooksLikeEntry(entry);
             if (!isChapter)
             {
                 if (current is not null) AddTopic(current, entry);
+                previousWasChapter = false;
                 continue;
             }
 
             current = AddChapter(result, entry);
+            previousWasChapter = true;
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// One contents row. OCR writes a wide gap as a tab, so a row may hold several cells:
+    /// number | title | author | handwritten note | page. The title is the first real text cell;
+    /// author, notes and the page number are dropped.
+    /// </summary>
+    private static (string Entry, string? Page) ReadRow(string line)
+    {
+        var cells = line.Split('\t')
+            .Select(cell => Scrub(BulletLead.Replace(cell.Trim(), string.Empty)))
+            .Where(cell => cell.Length > 0)
+            .ToList();
+        if (cells.Count == 0) return (string.Empty, null);
+
+        string? page = null;
+        if (cells.Count > 1 && PageCell.IsMatch(cells[^1]))
+        {
+            page = cells[^1];
+            cells.RemoveAt(cells.Count - 1);
+        }
+
+        var number = string.Empty;
+        while (cells.Count > 1 && NumberCell.IsMatch(cells[0]))
+        {
+            number = cells[0];
+            cells.RemoveAt(0);
+        }
+
+        // A short scrap in the margin ("T-1", a tick) before the real title.
+        while (cells.Count > 1 && LetterCount(cells[0]) <= 3 && !NumberCell.IsMatch(cells[0]))
+            cells.RemoveAt(0);
+
+        var title = cells[0];
+        if (page is null && cells.Count == 1)
+        {
+            var (name, trailingPage) = SplitEntry(title);
+            title = name;
+            page = trailingPage;
+        }
+
+        var entry = CleanTitle(number.Length > 0 ? $"{number} {title}" : title);
+        return (entry, page);
+    }
+
+    /// <summary>
+    /// Removes handwriting and OCR scraps that stuck to a printed title: ticks, circled numbers,
+    /// "done (22/6/26)", "elon@ß". On a Devanagari title any Latin letters or ASCII digits are
+    /// handwriting; on a Latin title, symbol-laden tokens and an unclosed "(" are.
+    /// </summary>
+    private static string CleanTitle(string value)
+    {
+        var text = Regex.Replace(value, @"[\u2460-\u24FF\u2713-\u2717\u221A]", " ");
+
+        var lead = LeadingNumber.Match(text);
+        var number = lead.Success ? lead.Value.Trim() : string.Empty;
+        var body = lead.Success ? text[lead.Length..] : text;
+
+        var devanagari = body.Count(ch => ch is >= '\u0900' and <= '\u097F');
+        var latin = body.Count(ch => ch is >= 'A' and <= 'Z' or >= 'a' and <= 'z');
+        if (devanagari > latin)
+        {
+            body = Regex.Replace(body, @"[A-Za-z0-9][A-Za-z0-9@#%&*=~^_|/\\.\-:']*", " ");
+            body = Regex.Replace(body, @"\(\s*\)", " ");
+        }
+        else
+        {
+            // A "(" that never closes opens a handwritten note: "Locating Places on the Earth (Doone".
+            var open = body.LastIndexOf('(');
+            if (open >= 0 && body.IndexOf(')', open) < 0) body = body[..open];
+
+            var tokens = body.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Where(token => !Regex.IsMatch(token, @"[@#%*=~^_|<>{}\[\]\\\u00df]"))
+                .ToList();
+            body = string.Join(' ', tokens);
+        }
+
+        body = CleanName(Regex.Replace(body, @"\s+", " "));
+        if (body.Length == 0) return string.Empty;
+        return number.Length > 0 ? $"{number} {body}" : body;
+    }
+
+    private static int LetterCount(string value) => value.Count(char.IsLetter);
+
+    /// <summary>"—" between words is part of a title ("Democracy — Part 1"); CleanName trims it at the ends.</summary>
+    private static bool IsDash(string token) => token is "—" or "–" or "-";
+
+    private static bool StartsLowerCase(string value)
+    {
+        var first = value.FirstOrDefault(char.IsLetter);
+        return first != default && char.IsLower(first);
+    }
+
+    /// <summary>Starts like a title: an upper-case letter, or a letter of a script without case (Devanagari).</summary>
+    private static bool StartsLikeTitle(string value)
+    {
+        if (value.Length == 0 || !char.IsLetter(value[0])) return false;
+        return char.IsUpper(value[0]) || char.ToUpperInvariant(value[0]) == char.ToLowerInvariant(value[0]);
+    }
+
+    private static bool IsFrontBackMatter(string entry)
+    {
+        var key = NormalizeName(entry);
+        return FrontBackMatter.Any(item => key == item);
+    }
+
+    private static bool IsGroupHeading(string entry, string? page, int numberedEntries)
+    {
+        if (GroupHeading.IsMatch(entry)) return true;
+        if (numberedEntries < 3 || page is not null || LeadingNumber.IsMatch(entry)) return false;
+        var cased = entry.Where(char.IsLetter).Where(ch => char.ToUpperInvariant(ch) != char.ToLowerInvariant(ch)).ToList();
+        return cased.Count >= 4 && cased.All(char.IsUpper);
     }
 
     /// <summary>
@@ -211,7 +386,7 @@ public static class SyllabusOutlineParser
         if (line.EndsWith(':') || line.EndsWith(',')) return false;
         if (ChapterWord.IsMatch(line) || TopNumber.IsMatch(line) || SubNumber.IsMatch(line)) return false;
         if (EntryWithPage.IsMatch(line)) return false;
-        return char.IsUpper(line[0]) && line.Count(char.IsLetter) >= 3;
+        return StartsLikeTitle(line) && line.Count(char.IsLetter) >= 3;
     }
 
     /// <summary>
@@ -250,7 +425,8 @@ public static class SyllabusOutlineParser
 
     private static string Key(string value)
     {
-        var text = Regex.Replace(value.ToLowerInvariant(), @"[^a-z0-9]+", " ").Trim();
+        // Letters and digits of any script; marks keep Devanagari vowel signs (ा, ि, े…).
+        var text = Regex.Replace(ToAsciiDigits(value.ToLowerInvariant()), @"[^\p{L}\p{M}\p{N}]+", " ").Trim();
         return Regex.Replace(text, @"\s+", " ");
     }
 
@@ -301,12 +477,12 @@ public static class SyllabusOutlineParser
         if (name.EndsWith(':') || name.EndsWith(',')) return false;
         if (!char.IsLetter(name[0])) return false;
 
-        var number = int.Parse(top.Groups["num"].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var number = int.Parse(ToAsciiDigits(top.Groups["num"].Value), System.Globalization.CultureInfo.InvariantCulture);
 
         // "1. Real Numbers" followed by "1.1 ..." is a chapter heading, not a topic.
         for (var i = index + 1; i < lines.Count && i <= index + 3; i++)
         {
-            if (SubNumber.IsMatch(lines[i]) && lines[i].StartsWith($"{number}.", StringComparison.Ordinal))
+            if (SubNumber.IsMatch(lines[i]) && ToAsciiDigits(lines[i]).StartsWith($"{number}.", StringComparison.Ordinal))
                 return true;
             if (lines[i].Length > 0) break;
         }
@@ -352,6 +528,8 @@ public static class SyllabusOutlineParser
     {
         if (line.Length < 2) return true;
         if (PageNoise.IsMatch(line) || RomanPageNoise.IsMatch(line)) return true;
+        // Dates, ticks and stray digits ("31/3/26", "✓ 5") carry no title.
+        if (!line.Any(char.IsLetter)) return true;
         var lower = line.ToLowerInvariant();
         return NoiseFragments.Any(fragment => lower.Contains(fragment));
     }
@@ -363,8 +541,8 @@ public static class SyllabusOutlineParser
     /// </summary>
     private static bool IsContentsPage(List<string> lines)
     {
-        for (var i = 0; i < Math.Min(2, lines.Count); i++)
-            if (ContentsHeading.IsMatch(BulletLead.Replace(lines[i], string.Empty))) return true;
+        for (var i = 0; i < Math.Min(3, lines.Count); i++)
+            if (ContentsHeading.IsMatch(Scrub(BulletLead.Replace(lines[i].Replace('\t', ' '), string.Empty)))) return true;
 
         var entries = lines.Count(line => EntryWithPage.IsMatch(line));
         return lines.Count >= 6 && entries >= 4 && entries * 2 >= lines.Count;
@@ -391,7 +569,7 @@ public static class SyllabusOutlineParser
     {
         var tokens = value.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Where(token => !token.Contains('€') && !token.Contains('•') &&
-                            !Regex.IsMatch(token, @"^[\p{P}\p{S}]+$"))
+                            (!Regex.IsMatch(token, @"^[\p{P}\p{S}]+$") || IsDash(token)))
             .ToList();
         return CleanName(string.Join(' ', tokens));
     }
@@ -417,13 +595,13 @@ public static class SyllabusOutlineParser
         var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length is 0 or > 10) return false;
         if (name.EndsWith(',') || name.EndsWith(':')) return false;
-        if (!char.IsUpper(name[0])) return false;
+        if (!StartsLikeTitle(name)) return false;
         return name.Count(char.IsLetter) >= 3;
     }
 
     private static int ParseChapterNumber(string value, int fallback)
     {
-        if (int.TryParse(value, out var number)) return number;
+        if (int.TryParse(ToAsciiDigits(value), out var number)) return number;
         var roman = RomanToInt(value);
         return roman > 0 ? roman : fallback;
     }
@@ -445,9 +623,21 @@ public static class SyllabusOutlineParser
     private static IEnumerable<string> SplitLines(string text) =>
         text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
 
+    /// <summary>Collapses spaces but keeps tabs, which mark table columns in OCR output.</summary>
     private static string Clean(string raw)
     {
-        var text = Regex.Replace(raw.Replace('\u00a0', ' '), @"\s+", " ").Trim();
-        return text.Trim(' ', '|');
+        var text = Regex.Replace(raw.Replace('\u00a0', ' '), @"[^\S\t]+", " ");
+        text = Regex.Replace(text, @" ?\t[\t ]*", "\t").Trim(' ', '\t', '|');
+        return text;
+    }
+
+    /// <summary>Devanagari digits (०-९) to ASCII so they can be compared and parsed.</summary>
+    private static string ToAsciiDigits(string value)
+    {
+        if (!value.Any(ch => ch is >= '\u0966' and <= '\u096F')) return value;
+        var chars = value.ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
+            if (chars[i] is >= '\u0966' and <= '\u096F') chars[i] = (char)('0' + (chars[i] - '\u0966'));
+        return new string(chars);
     }
 }

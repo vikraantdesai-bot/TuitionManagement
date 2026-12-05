@@ -31,21 +31,16 @@ public sealed class WindowsOcrRecognizer : ITextRecognizer
 
             stream.Seek(0);
             var decoder = await BitmapDecoder.CreateAsync(stream).AsTask(ct);
-            var engine = CreateEngine();
-
-            // Phone cameras sometimes drop the orientation tag, leaving the page sideways, and the
-            // engine reads nothing rotated by 90 degrees. Turn the page only when it looks unreadable.
-            var best = await RecognizeAsync(decoder, engine, BitmapRotation.None, ct);
-            if (Readable(best) < ReadableWordCount)
+            // The default (user profile) engine reads Latin text; a Devanagari engine, when installed,
+            // reads Marathi/Hindi books. The Devanagari result wins only on a mostly-Devanagari page.
+            Candidate? best = null;
+            foreach (var engine in CreateEngines())
             {
-                foreach (var rotation in new[] { BitmapRotation.Clockwise90Degrees, BitmapRotation.Clockwise270Degrees })
-                {
-                    var candidate = await RecognizeAsync(decoder, engine, rotation, ct);
-                    if (Readable(candidate) > Readable(best)) best = candidate;
-                }
+                var candidate = await ReadPageAsync(decoder, engine, ct);
+                best = best is null ? candidate : Better(best, candidate);
             }
 
-            var lines = OcrWordLayout.BuildLines(best.Words);
+            var lines = OcrWordLayout.BuildLines(best!.Words);
 
             // Word boxes are in the resized image; report sizes of the file the user picked.
             var diagnostics = new OcrDiagnostics(
@@ -59,6 +54,32 @@ public sealed class WindowsOcrRecognizer : ITextRecognizer
             stream.Dispose();
         }
     }
+
+    /// <summary>
+    /// Phone cameras sometimes drop the orientation tag, leaving the page sideways, and the
+    /// engine reads nothing rotated by 90 degrees. Turn the page only when it looks unreadable.
+    /// </summary>
+    private static async Task<Candidate> ReadPageAsync(BitmapDecoder decoder, OcrEngine engine, CancellationToken ct)
+    {
+        var best = await RecognizeAsync(decoder, engine, BitmapRotation.None, ct);
+        if (Readable(best) >= ReadableWordCount) return best;
+
+        foreach (var rotation in new[] { BitmapRotation.Clockwise90Degrees, BitmapRotation.Clockwise270Degrees })
+        {
+            var candidate = await RecognizeAsync(decoder, engine, rotation, ct);
+            if (Readable(candidate) > Readable(best)) best = candidate;
+        }
+        return best;
+    }
+
+    private static Candidate Better(Candidate current, Candidate devanagariCandidate)
+    {
+        var devanagari = devanagariCandidate.Words.Sum(word => word.Text.Count(IsDevanagariChar));
+        var latin = devanagariCandidate.Words.Sum(word => word.Text.Count(ch => ch is >= 'A' and <= 'Z' or >= 'a' and <= 'z'));
+        return devanagari >= 20 && devanagari >= latin ? devanagariCandidate : current;
+    }
+
+    private static bool IsDevanagariChar(char ch) => ch is >= 'ऀ' and <= 'ॿ';
 
     private static async Task<Candidate> RecognizeAsync(
         BitmapDecoder decoder, OcrEngine engine, BitmapRotation rotation, CancellationToken ct)
@@ -77,9 +98,9 @@ public sealed class WindowsOcrRecognizer : ITextRecognizer
 
         var result = await engine.RecognizeAsync(bitmap).AsTask(ct);
         var words = result.Lines
-            .SelectMany(line => line.Words.Select(word => new OcrWordBox(
+            .SelectMany((line, index) => line.Words.Select(word => new OcrWordBox(
                 word.Text, word.BoundingRect.X, word.BoundingRect.Y,
-                word.BoundingRect.Width, word.BoundingRect.Height)))
+                word.BoundingRect.Width, word.BoundingRect.Height, index)))
             .ToList();
 
         return new Candidate(words, scale);
@@ -105,18 +126,36 @@ public sealed class WindowsOcrRecognizer : ITextRecognizer
         return factor;
     }
 
-    private static OcrEngine CreateEngine()
+    private static List<OcrEngine> CreateEngines()
     {
-        var engine = OcrEngine.TryCreateFromUserProfileLanguages();
-        if (engine is not null) return engine;
-
-        foreach (var language in OcrEngine.AvailableRecognizerLanguages)
+        var primary = OcrEngine.TryCreateFromUserProfileLanguages();
+        if (primary is null)
         {
-            engine = OcrEngine.TryCreateFromLanguage(language);
-            if (engine is not null) return engine;
+            foreach (var language in OcrEngine.AvailableRecognizerLanguages)
+            {
+                primary = OcrEngine.TryCreateFromLanguage(language);
+                if (primary is not null) break;
+            }
         }
-
-        throw new InvalidOperationException(
+        if (primary is null)
+            throw new InvalidOperationException(
             "Windows OCR is not available. Install an OCR language under Settings > Time & language > Language & region.");
+
+        var engines = new List<OcrEngine> { primary };
+
+        // Windows has no Marathi recognizer; the Hindi one reads Devanagari script for both.
+        if (!IsDevanagariLanguage(primary.RecognizerLanguage.LanguageTag))
+        {
+            var devanagari = OcrEngine.AvailableRecognizerLanguages
+                .FirstOrDefault(language => IsDevanagariLanguage(language.LanguageTag));
+            var engine = devanagari is null ? null : OcrEngine.TryCreateFromLanguage(devanagari);
+            if (engine is not null) engines.Add(engine);
+        }
+        return engines;
     }
+
+    private static bool IsDevanagariLanguage(string tag) =>
+        tag.StartsWith("hi", StringComparison.OrdinalIgnoreCase) ||
+        tag.StartsWith("mr", StringComparison.OrdinalIgnoreCase) ||
+        tag.StartsWith("ne", StringComparison.OrdinalIgnoreCase);
 }
