@@ -17,11 +17,11 @@
                     <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                         <Label Text="Total outstanding" Style="{StaticResource StatLabel}" />
                         <Label Text="{Binding TotalOutstanding, Converter={StaticResource Currency}}"
-                               Style="{StaticResource StatValue}" FontSize="22" TextColor="{StaticResource Danger}" />
+                               Style="{StaticResource StatValue}" FontSize="22" TextColor="{DynamicResource Danger}" />
                     </VerticalStackLayout>
-                    <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource DangerSoft}">
+                    <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{DynamicResource DangerSoft}">
                         <Label FontFamily="Icons" Text="{x:Static app:Icons.Money}" FontSize="20"
-                               TextColor="{StaticResource Danger}" HorizontalOptions="Center" VerticalOptions="Center" />
+                               TextColor="{DynamicResource Danger}" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                 </Grid>
             </Border>
@@ -30,11 +30,11 @@
                     <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                         <Label Text="Pending records" Style="{StaticResource StatLabel}" />
                         <Label Text="{Binding PendingCount}" Style="{StaticResource StatValue}" FontSize="22"
-                               TextColor="{StaticResource Warning}" />
+                               TextColor="{DynamicResource Warning}" />
                     </VerticalStackLayout>
-                    <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource WarningSoft}">
+                    <Border Grid.Column="1" Style="{StaticResource IconBadge}" BackgroundColor="{DynamicResource WarningSoft}">
                         <Label FontFamily="Icons" Text="{x:Static app:Icons.Hourglass}" FontSize="20"
-                               TextColor="{StaticResource Warning}" HorizontalOptions="Center" VerticalOptions="Center" />
+                               TextColor="{DynamicResource Warning}" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                 </Grid>
             </Border>
@@ -75,9 +75,9 @@
                                     <Grid RowDefinitions="*,Auto">
                                         <Grid Style="{StaticResource TableRow}" ColumnDefinitions="2*,1.1*,0.5*,*,*,*,*,0.9*,1.5*,Auto">
                                             <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                                <Border Style="{StaticResource Avatar}" BackgroundColor="{StaticResource DangerSoft}">
+                                                <Border Style="{StaticResource Avatar}" BackgroundColor="{DynamicResource DangerSoft}">
                                                     <Label Text="{Binding StudentName, Converter={StaticResource Initials}}" FontSize="13"
-                                                           FontAttributes="Bold" TextColor="{StaticResource Danger}"
+                                                           FontAttributes="Bold" TextColor="{DynamicResource Danger}"
                                                            HorizontalOptions="Center" VerticalOptions="Center" />
                                                 </Border>
                                                 <Label Grid.Column="1" Text="{Binding StudentName}" FontAttributes="Bold"
@@ -90,19 +90,19 @@
                                             <Label Grid.Column="5" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
                                             <Label Grid.Column="6" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
                                             <Label Grid.Column="7" Text="{Binding Outstanding, Converter={StaticResource Currency}}" VerticalTextAlignment="Center"
-                                                   FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                                                   FontAttributes="Bold" TextColor="{DynamicResource Danger}" />
                                             <VerticalStackLayout Grid.Column="8" Spacing="2" VerticalOptions="Center">
                                                 <Label Text="{Binding ReminderLabel}" FontSize="11"
-                                                       TextColor="{StaticResource TextSecondary}" LineBreakMode="TailTruncation" />
+                                                       TextColor="{DynamicResource TextSecondary}" LineBreakMode="TailTruncation" />
                                                 <Button Text="Send SMS" HeightRequest="30" FontSize="12" Padding="8,0"
                                                         HorizontalOptions="Start" Style="{StaticResource GhostButton}"
                                                         Command="{Binding BindingContext.SendReminderCommand, Source={RelativeSource AncestorType={x:Type views:PendingFeesView}}}"
                                                         CommandParameter="{Binding .}" />
                                             </VerticalStackLayout>
-                                            <Border Grid.Column="9" Style="{StaticResource Pill}" BackgroundColor="{StaticResource WarningSoft}"
+                                            <Border Grid.Column="9" Style="{StaticResource Pill}" BackgroundColor="{DynamicResource WarningSoft}"
                                                     WidthRequest="72">
                                                 <Label Text="{Binding DaysPending, StringFormat='{0} days'}" FontSize="12" FontAttributes="Bold"
-                                                       TextColor="{StaticResource Warning}" HorizontalOptions="Center" />
+                                                       TextColor="{DynamicResource Warning}" HorizontalOptions="Center" />
                                             </Border>
                                         </Grid>
                                         <BoxView Grid.Row="1" Style="{StaticResource Divider}" />
@@ -112,7 +112,7 @@
                             <CollectionView.EmptyView>
                                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="40" Spacing="6">
                                     <Label Text="{x:Static app:Icons.Checkmark}" FontFamily="Icons" FontSize="32"
-                                           TextColor="{StaticResource Success}" HorizontalOptions="Center" />
+                                           TextColor="{DynamicResource Success}" HorizontalOptions="Center" />
                                     <Label Text="No outstanding fees" FontAttributes="Bold" HorizontalOptions="Center" />
                                     <Label Text="Everything is collected." Style="{StaticResource StatLabel}" HorizontalOptions="Center" />
                                 </VerticalStackLayout>

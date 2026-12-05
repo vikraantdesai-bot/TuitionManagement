@@ -74,13 +74,13 @@
                                         <Label Grid.Column="1" Text="{Binding AdmissionNumber}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="3" Text="{Binding Present}" VerticalTextAlignment="Center"
-                                               TextColor="{StaticResource Success}" />
+                                               TextColor="{DynamicResource Success}" />
                                         <Label Grid.Column="4" Text="{Binding Absent}" VerticalTextAlignment="Center"
-                                               TextColor="{StaticResource Danger}" />
+                                               TextColor="{DynamicResource Danger}" />
                                         <Label Grid.Column="5" Text="{Binding Late}" VerticalTextAlignment="Center"
-                                               TextColor="{StaticResource Warning}" />
+                                               TextColor="{DynamicResource Warning}" />
                                         <Label Grid.Column="6" Text="{Binding Leave}" VerticalTextAlignment="Center"
-                                               TextColor="{StaticResource Primary}" />
+                                               TextColor="{DynamicResource Primary}" />
                                         <Label Grid.Column="7" Text="{Binding Marked}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="8" Text="{Binding Percent, StringFormat='{0:0.#}'}"
                                                FontAttributes="Bold" VerticalTextAlignment="Center" />
@@ -91,11 +91,11 @@
                         </CollectionView.ItemTemplate>
                         <CollectionView.EmptyView>
                             <Label Text="No students in this selection."
-                                   HorizontalOptions="Center" Padding="40" TextColor="{StaticResource TextSecondary}" />
+                                   HorizontalOptions="Center" Padding="40" TextColor="{DynamicResource TextSecondary}" />
                         </CollectionView.EmptyView>
                     </CollectionView>
                     <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                       Color="{StaticResource Primary}"
+                                       Color="{DynamicResource Primary}"
                                        HorizontalOptions="Center" VerticalOptions="Center" />
                 </Grid>
             </Grid>

@@ -2,11 +2,82 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TuitionManagement.ViewModels"
+             xmlns:views="clr-namespace:TuitionManagement.Views"
+             xmlns:app="clr-namespace:TuitionManagement"
              x:Class="TuitionManagement.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
     <ScrollView Padding="{DynamicResource PagePadding}">
         <VerticalStackLayout Spacing="16">
+
+            <!-- Appearance: theme picker. Tiles are mini previews of each palette. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Appearance" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Label Text="Pick a colour theme. It applies straight away and is remembered on this device."
+                           Style="{StaticResource StatLabel}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ThemePacks}" Spacing="6">
+                      <BindableLayout.ItemTemplate>
+                       <DataTemplate x:DataType="vm:ThemePackGroup">
+                        <VerticalStackLayout Spacing="8">
+                          <HorizontalStackLayout Spacing="10" Margin="0,6,0,0">
+                            <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="14" VerticalTextAlignment="Center" />
+                            <Border Style="{StaticResource Pill}" BackgroundColor="{DynamicResource PrimarySoft}">
+                              <Label Text="{Binding Summary}" FontSize="11" TextColor="{DynamicResource Primary}" />
+                            </Border>
+                          </HorizontalStackLayout>
+                    <FlexLayout BindableLayout.ItemsSource="{Binding Themes}" Wrap="Wrap" JustifyContent="Start">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ThemeTile">
+                                <Border Margin="0,0,12,12" WidthRequest="168" Padding="8"
+                                        StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                        Stroke="{DynamicResource Border}" BackgroundColor="{DynamicResource Surface}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                            <Setter Property="StrokeThickness" Value="2.5" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer CommandParameter="{Binding .}"
+                                            Command="{Binding BindingContext.SelectThemeCommand, Source={RelativeSource AncestorType={x:Type views:SettingsView}}}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="8">
+                                        <!-- Mini window: sidebar strip + canvas with a card and an action bar -->
+                                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="78"
+                                                BackgroundColor="{Binding Theme.Background}">
+                                            <Grid ColumnDefinitions="34,*">
+                                                <BoxView Grid.Column="0" Color="{Binding Theme.Sidebar}" />
+                                                <BoxView Grid.Column="0" Color="{Binding Theme.Accent}" WidthRequest="14" HeightRequest="14"
+                                                         CornerRadius="4" VerticalOptions="Start" Margin="0,8,0,0" />
+                                                <Border Grid.Column="1" Margin="10,10" StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                                                        BackgroundColor="{Binding Theme.Surface}" Padding="8">
+                                                    <VerticalStackLayout Spacing="6">
+                                                        <BoxView Color="{Binding Theme.Text}" HeightRequest="5" WidthRequest="54"
+                                                                 HorizontalOptions="Start" CornerRadius="2" Opacity="0.8" />
+                                                        <BoxView Color="{Binding Theme.Primary}" HeightRequest="14" WidthRequest="46"
+                                                                 HorizontalOptions="Start" CornerRadius="4" />
+                                                    </VerticalStackLayout>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding Theme.Name}" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                                            <Label Grid.Column="1" Text="{x:Static app:Icons.Checkmark}" FontFamily="Icons"
+                                                   TextColor="{DynamicResource Primary}" FontSize="16" VerticalTextAlignment="Center"
+                                                   IsVisible="{Binding IsSelected}" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                        </VerticalStackLayout>
+                       </DataTemplate>
+                      </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
@@ -98,7 +169,7 @@
                     <Label Text="Connection string is read from appsettings.json (never hard-coded)." Style="{StaticResource StatLabel}" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                         <Button Grid.Column="0" Text="Test Connection" Style="{StaticResource SecondaryButton}" Command="{Binding TestConnectionCommand}" />
-                        <Label Grid.Column="1" Text="{Binding ConnectionStatus}" VerticalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" LineBreakMode="WordWrap" />
+                        <Label Grid.Column="1" Text="{Binding ConnectionStatus}" VerticalTextAlignment="Center" TextColor="{DynamicResource TextSecondary}" LineBreakMode="WordWrap" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
@@ -110,7 +181,7 @@
                            Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                         <Button Grid.Column="0" Text="Backup Database" Command="{Binding BackupDatabaseCommand}" />
-                        <Label Grid.Column="1" Text="{Binding BackupStatus}" VerticalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" LineBreakMode="WordWrap" />
+                        <Label Grid.Column="1" Text="{Binding BackupStatus}" VerticalTextAlignment="Center" TextColor="{DynamicResource TextSecondary}" LineBreakMode="WordWrap" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
@@ -132,7 +203,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{DynamicResource Primary}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentView>

@@ -71,22 +71,22 @@
                                         <HorizontalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center">
                                             <Button Text="P" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Present"
                                                     MinimumWidthRequest="40"
-                                                    BackgroundColor="{StaticResource Success}"
+                                                    BackgroundColor="{DynamicResource Success}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Present}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Present" />
                                             <Button Text="A" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Absent"
                                                     MinimumWidthRequest="40"
-                                                    BackgroundColor="{StaticResource Danger}"
+                                                    BackgroundColor="{DynamicResource Danger}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Absent}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Absent" />
                                             <Button Text="L" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Late"
                                                     MinimumWidthRequest="40"
-                                                    BackgroundColor="{StaticResource Warning}"
+                                                    BackgroundColor="{DynamicResource Warning}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Late}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Late" />
                                             <Button Text="V" WidthRequest="40" HeightRequest="32" FontSize="12" CornerRadius="16" Padding="0" ToolTipProperties.Text="Leave"
                                                     MinimumWidthRequest="40"
-                                                    BackgroundColor="{StaticResource Primary}"
+                                                    BackgroundColor="{DynamicResource Primary}"
                                                     Opacity="{Binding Status, Converter={StaticResource ChipOpacity}, ConverterParameter=Leave}"
                                                     Command="{Binding MarkCommand}" CommandParameter="Leave" />
                                         </HorizontalStackLayout>
@@ -106,7 +106,7 @@
                         </CollectionView.EmptyView>
                     </CollectionView>
                     <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                       Color="{StaticResource Primary}"
+                                       Color="{DynamicResource Primary}"
                                        HorizontalOptions="Center" VerticalOptions="Center" />
                 </Grid>
             </Grid>

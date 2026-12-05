@@ -61,7 +61,7 @@
                         <Entry Text="{Binding Draft.Description}" />
                     </VerticalStackLayout>
                 </Grid>
-                <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
+                <Label Text="{Binding ValidationMessage}" TextColor="{DynamicResource Danger}"
                        IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}" />
                 <HorizontalStackLayout Spacing="8">
                     <CheckBox IsChecked="{Binding Draft.IsActive}" VerticalOptions="Center" />
@@ -78,7 +78,7 @@
             <Grid x:Name="TableHost" RowDefinitions="Auto,Auto,*" WidthRequest="1200">
 
                 <!-- Header -->
-                <Grid Grid.Row="0" Style="{StaticResource TableHeaderRow}" ColumnDefinitions="*,2*,*,*,0.9*,0.7*,1.4*">
+                <Grid Grid.Row="0" Style="{StaticResource TableHeaderRow}" ColumnDefinitions="0.9*,1.8*,0.8*,0.6*,0.8*,0.8*,230">
                         <Label Grid.Column="0" Text="Code" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="1" Text="Subject Name" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="2" Text="Board" Style="{StaticResource TableHeader}" />
@@ -95,23 +95,23 @@
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="m:Subject">
                                 <Grid RowDefinitions="*,Auto">
-                                    <Grid Style="{StaticResource TableRow}" ColumnDefinitions="*,2*,*,*,0.9*,0.7*,1.4*">
+                                    <Grid Style="{StaticResource TableRow}" ColumnDefinitions="0.9*,1.8*,0.8*,0.6*,0.8*,0.8*,230">
                                         <Label Grid.Column="0" Text="{Binding SubjectCode}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="1" Text="{Binding SubjectName}" VerticalTextAlignment="Center" FontAttributes="Bold" />
                                         <Label Grid.Column="2" Text="{Binding Board}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="3" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
                                         <Label Grid.Column="4" Text="{Binding Fee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
-                                        <Border Grid.Column="5" Style="{StaticResource Pill}" BackgroundColor="{StaticResource SuccessSoft}">
+                                        <Border Grid.Column="5" Style="{StaticResource Pill}" BackgroundColor="{DynamicResource SuccessSoft}">
                                             <Border.Triggers>
                                                 <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
-                                                    <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
+                                                    <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceAlt}" />
                                                 </DataTrigger>
                                             </Border.Triggers>
-                                            <Label Text="Active" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Success}">
+                                            <Label Text="Active" FontSize="12" FontAttributes="Bold" TextColor="{DynamicResource Success}">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
                                                         <Setter Property="Text" Value="Inactive" />
-                                                        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
@@ -142,13 +142,13 @@
                         <CollectionView.EmptyView>
                             <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="40" Spacing="6">
                                 <Label Text="{x:Static app:Icons.Book}" FontFamily="Icons" FontSize="32"
-                                       TextColor="{StaticResource TextMuted}" HorizontalOptions="Center" />
+                                       TextColor="{DynamicResource TextMuted}" HorizontalOptions="Center" />
                                 <Label Text="No subjects found" FontAttributes="Bold" HorizontalOptions="Center" />
                                 <Label Text="Add one using the form above." Style="{StaticResource StatLabel}" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </CollectionView.EmptyView>
                     </CollectionView>
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{DynamicResource Primary}"
                                        HorizontalOptions="Center" VerticalOptions="Center" />
                 </Grid>
             </Grid>

@@ -14,7 +14,7 @@
             <Border Style="{StaticResource Card}">
                 <Grid x:Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto" ColumnSpacing="16" RowSpacing="12">
                     <Border Grid.Column="0" WidthRequest="72" HeightRequest="72" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 36" BackgroundColor="{StaticResource Primary}" VerticalOptions="Center">
+                            StrokeShape="RoundRectangle 36" BackgroundColor="{DynamicResource Primary}" VerticalOptions="Center">
                         <Label Text="{x:Static app:Icons.Person}" FontFamily="Icons" TextColor="White"
                                FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
@@ -88,7 +88,7 @@
                         <Label Text="{Binding CurrentMonthStatus, StringFormat='Current month: {0}'}" />
                         <Label Text="Outstanding" Style="{StaticResource StatLabel}" />
                         <Label Text="{Binding Outstanding, Converter={StaticResource Currency}}"
-                               Style="{StaticResource StatValue}" FontSize="24" TextColor="{StaticResource Danger}" />
+                               Style="{StaticResource StatValue}" FontSize="24" TextColor="{DynamicResource Danger}" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>
@@ -111,7 +111,7 @@
                                            HorizontalTextAlignment="End" VerticalTextAlignment="Center" />
                                     <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                                  Progress="{Binding ProgressPercent, Converter={StaticResource PercentToProgress}}"
-                                                 ProgressColor="{StaticResource Primary}" VerticalOptions="Center" />
+                                                 ProgressColor="{DynamicResource Primary}" VerticalOptions="Center" />
                                 </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
@@ -172,7 +172,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{DynamicResource Primary}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentView>

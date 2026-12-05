@@ -32,5 +32,13 @@
     <Color x:Key="WarningSoft">#FFF6E5</Color>
     <Color x:Key="DangerSoft">#FDEDED</Color>
     <Color x:Key="AccentSoft">#FEF5D7</Color>
+    <Color x:Key="PrimaryBorder">#D6E2FF</Color>
+    <Color x:Key="AccentBorder">#F3DE9C</Color>
+    <Color x:Key="DangerHover">#B91C1C</Color>
+    <Color x:Key="BrandGradientStart">#0F1E3D</Color>
+    <Color x:Key="BrandGradientEnd">#1E3A8A</Color>
+
+    <!-- These are the "Ocean" theme defaults. Services/ThemeService.cs overrides every key
+         at runtime for the other themes, so always reference colours with DynamicResource. -->
 
 </ResourceDictionary>

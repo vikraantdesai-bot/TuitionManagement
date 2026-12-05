@@ -11,16 +11,11 @@
     <Grid x:Name="LoginRoot" ColumnDefinitions="5*,6*">
 
         <!-- ============ Brand panel ============ -->
+        <!-- Background: theme gradient, set in code-behind (ApplyBrandGradient). -->
         <Grid x:Name="BrandPanel" Grid.Column="0" Padding="56,48" RowDefinitions="Auto,*,Auto">
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#0F1E3D" Offset="0" />
-                    <GradientStop Color="#1E3A8A" Offset="1" />
-                </LinearGradientBrush>
-            </Grid.Background>
 
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource Accent}">
+                <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{DynamicResource Accent}">
                     <Label Text="{x:Static app:Icons.BookOpen}" FontFamily="Icons" FontSize="22"
                            TextColor="#0F1E3D" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
@@ -38,17 +33,17 @@
                 <VerticalStackLayout Spacing="12" Margin="0,16,0,0">
                     <HorizontalStackLayout Spacing="12">
                         <Label Text="{x:Static app:Icons.Money}" FontFamily="Icons" FontSize="18"
-                               TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                               TextColor="{DynamicResource Accent}" VerticalTextAlignment="Center" />
                         <Label Text="Collect fees and send reminders in seconds" TextColor="#E2E8F0" VerticalTextAlignment="Center" />
                     </HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="12">
                         <Label Text="{x:Static app:Icons.Checkmark}" FontFamily="Icons" FontSize="18"
-                               TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                               TextColor="{DynamicResource Accent}" VerticalTextAlignment="Center" />
                         <Label Text="Mark daily attendance for a whole class" TextColor="#E2E8F0" VerticalTextAlignment="Center" />
                     </HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="12">
                         <Label Text="{x:Static app:Icons.ClipboardTask}" FontFamily="Icons" FontSize="18"
-                               TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                               TextColor="{DynamicResource Accent}" VerticalTextAlignment="Center" />
                         <Label Text="Track every student's syllabus progress" TextColor="#E2E8F0" VerticalTextAlignment="Center" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
@@ -59,7 +54,7 @@
 
         <!-- ============ Sign-in form ============ -->
         <!-- ScrollView lets small landscape viewports reach the Sign In button when the keyboard is up. -->
-        <ScrollView x:Name="FormPanel" Grid.Column="1" BackgroundColor="{StaticResource AppBackground}">
+        <ScrollView x:Name="FormPanel" Grid.Column="1" BackgroundColor="{DynamicResource AppBackground}">
             <Grid Padding="24,40" VerticalOptions="Center">
                 <Border Style="{StaticResource Card}" Padding="36,32" MaximumWidthRequest="420"
                         HorizontalOptions="Fill">
@@ -67,7 +62,7 @@
 
                         <!-- Shown on phones, where the brand panel is hidden -->
                         <Border x:Name="CompactLogo" IsVisible="False" Style="{StaticResource IconBadge}"
-                                BackgroundColor="{StaticResource Accent}" HorizontalOptions="Start" Margin="0,0,0,10">
+                                BackgroundColor="{DynamicResource Accent}" HorizontalOptions="Start" Margin="0,0,0,10">
                             <Label Text="{x:Static app:Icons.BookOpen}" FontFamily="Icons" FontSize="22"
                                    TextColor="#0F1E3D" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
@@ -87,7 +82,7 @@
                                    Placeholder="Enter your password" ReturnType="Go"
                                    ReturnCommand="{Binding LoginCommand}" />
                             <Button Grid.Column="1" Text="{x:Static app:Icons.Eye}" FontFamily="Icons" FontSize="18"
-                                    Style="{StaticResource GhostButton}" TextColor="{StaticResource TextSecondary}"
+                                    Style="{StaticResource GhostButton}" TextColor="{DynamicResource TextSecondary}"
                                     WidthRequest="42" HeightRequest="42" Padding="0"
                                     ToolTipProperties.Text="Show or hide password"
                                     Command="{Binding TogglePasswordVisibilityCommand}" />
@@ -100,9 +95,9 @@
 
                         <!-- Error message -->
                         <Border IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}"
-                                BackgroundColor="{StaticResource DangerSoft}" StrokeThickness="0"
+                                BackgroundColor="{DynamicResource DangerSoft}" StrokeThickness="0"
                                 StrokeShape="RoundRectangle 8" Padding="12,10">
-                            <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}" FontSize="13"
+                            <Label Text="{Binding ValidationMessage}" TextColor="{DynamicResource Danger}" FontSize="13"
                                    LineBreakMode="WordWrap" />
                         </Border>
 
@@ -118,11 +113,11 @@
                         <!-- Server / database settings: reachable before login so a fresh APK can be
                              pointed at the TuitionManagement.Api server (mobile has no direct DB access). -->
                         <Button Text="Server settings" Style="{StaticResource GhostButton}" HorizontalOptions="Center"
-                                TextColor="{StaticResource TextSecondary}"
+                                TextColor="{DynamicResource TextSecondary}"
                                 Command="{Binding ToggleServerPanelCommand}">
                             <Button.ImageSource>
                                 <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Settings}"
-                                                 Color="{StaticResource TextSecondary}" Size="16" />
+                                                 Color="{DynamicResource TextSecondary}" Size="16" />
                             </Button.ImageSource>
                         </Button>
 
@@ -136,9 +131,9 @@
                                         Command="{Binding SaveServerCommand}" />
                                 <Button Grid.Column="1" Text="Test Connection" Command="{Binding TestServerCommand}" />
                             </Grid>
-                            <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Success}" LineBreakMode="WordWrap"
+                            <Label Text="{Binding ServerStatus}" TextColor="{DynamicResource Success}" LineBreakMode="WordWrap"
                                    IsVisible="{Binding ServerStatusIsError, Converter={StaticResource InverseBool}}" />
-                            <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap"
+                            <Label Text="{Binding ServerStatus}" TextColor="{DynamicResource Danger}" LineBreakMode="WordWrap"
                                    IsVisible="{Binding ServerStatusIsError}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>

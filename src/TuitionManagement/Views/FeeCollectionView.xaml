@@ -36,7 +36,7 @@
         </Border>
 
         <!-- Payment panel -->
-        <Border Grid.Row="1" Style="{StaticResource Card}" Stroke="{StaticResource Primary}" StrokeThickness="1.5"
+        <Border Grid.Row="1" Style="{StaticResource Card}" Stroke="{DynamicResource Primary}" StrokeThickness="1.5"
                 IsVisible="{Binding IsPaymentOpen}">
             <VerticalStackLayout Spacing="10">
                 <Label Text="{Binding PaymentHeading}" Style="{StaticResource SectionHeader}" Margin="0" />
@@ -104,7 +104,7 @@
                         <Label Text="Allow advance" VerticalTextAlignment="Center" FontSize="13" />
                     </HorizontalStackLayout>
                 </Grid>
-                <Label Text="{Binding PaymentError}" TextColor="{StaticResource Danger}"
+                <Label Text="{Binding PaymentError}" TextColor="{DynamicResource Danger}"
                        IsVisible="{Binding PaymentError, Converter={StaticResource StringNotEmpty}}" />
                 <HorizontalStackLayout Spacing="8">
                     <Button Text="Save Payment" Command="{Binding SavePaymentCommand}" />
@@ -118,9 +118,9 @@
         <Border Grid.Row="2" Style="{StaticResource InfoBanner}">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                 <Label Grid.Column="0" Text="{x:Static app:Icons.Hourglass}" FontFamily="Icons" FontSize="18"
-                       TextColor="{StaticResource Primary}" VerticalTextAlignment="Center" />
+                       TextColor="{DynamicResource Primary}" VerticalTextAlignment="Center" />
                 <Label Grid.Column="1" Text="Students with a balance in this period can be reminded by SMS."
-                       TextColor="{StaticResource TextPrimary}" FontSize="13" VerticalTextAlignment="Center" />
+                       TextColor="{DynamicResource TextPrimary}" FontSize="13" VerticalTextAlignment="Center" />
                 <Button Grid.Column="2" Text="Send Fee Reminders" HeightRequest="36" FontSize="13"
                         Command="{Binding SendFeeRemindersCommand}">
                     <Button.ImageSource>
@@ -157,7 +157,7 @@
                                             <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                 <Border Style="{StaticResource Avatar}">
                                                     <Label Text="{Binding StudentName, Converter={StaticResource Initials}}" FontSize="13"
-                                                           FontAttributes="Bold" TextColor="{StaticResource Primary}"
+                                                           FontAttributes="Bold" TextColor="{DynamicResource Primary}"
                                                            HorizontalOptions="Center" VerticalOptions="Center" />
                                                 </Border>
                                                 <Label Grid.Column="1" Text="{Binding StudentName}" FontAttributes="Bold"
@@ -167,7 +167,7 @@
                                             <Label Grid.Column="2" Text="{Binding ClassName}" VerticalTextAlignment="Center" />
                                             <Label Grid.Column="3" Text="{Binding ExpectedFee, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" />
                                             <Label Grid.Column="4" Text="{Binding PaidAmount, Converter={StaticResource Currency}}" VerticalTextAlignment="Center"
-                                                   TextColor="{StaticResource Success}" />
+                                                   TextColor="{DynamicResource Success}" />
                                             <Label Grid.Column="5" Text="{Binding Balance, Converter={StaticResource Currency}}" VerticalTextAlignment="Center" FontAttributes="Bold" />
                                             <Border Grid.Column="6" Style="{StaticResource Pill}"
                                                     BackgroundColor="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColor}, ConverterParameter=soft}">
@@ -185,7 +185,7 @@
                             <CollectionView.EmptyView>
                                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="40" Spacing="6">
                                     <Label Text="{x:Static app:Icons.Money}" FontFamily="Icons" FontSize="32"
-                                           TextColor="{StaticResource TextMuted}" HorizontalOptions="Center" />
+                                           TextColor="{DynamicResource TextMuted}" HorizontalOptions="Center" />
                                     <Label Text="No fee records for this period" FontAttributes="Bold" HorizontalOptions="Center" />
                                     <Label Text="Use Generate Monthly Fees to create them." Style="{StaticResource StatLabel}"
                                            HorizontalOptions="Center" />

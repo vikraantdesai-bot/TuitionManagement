@@ -38,7 +38,7 @@
                         <Entry Text="{Binding NewAcademicYear}" />
                         <Label Text="Description" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding NewDescription}" />
-                        <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
+                        <Label Text="{Binding ValidationMessage}" TextColor="{DynamicResource Danger}"
                                IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}" />
                         <HorizontalStackLayout Spacing="8">
                             <Button Text="Create" Command="{Binding CreateCommand}" />
@@ -67,7 +67,7 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                     <CollectionView.EmptyView>
-                        <Label Text="No syllabus defined. Click New." Padding="24" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="No syllabus defined. Click New." Padding="24" TextColor="{DynamicResource TextSecondary}" />
                     </CollectionView.EmptyView>
                 </CollectionView>
             </Border>
@@ -111,7 +111,7 @@
                 <!-- Import review: everything found across the picked files, before it is written. -->
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" IsVisible="{Binding HasImportPreview}">
                     <Label Grid.Row="0" Text="{Binding ImportSummary}" FontAttributes="Bold" />
-                    <Label Grid.Row="1" Text="{Binding ImportWarnings}" TextColor="{StaticResource Danger}" FontSize="12"
+                    <Label Grid.Row="1" Text="{Binding ImportWarnings}" TextColor="{DynamicResource Danger}" FontSize="12"
                            IsVisible="{Binding ImportWarnings, Converter={StaticResource StringNotEmpty}}" />
                     <ScrollView Grid.Row="2">
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ImportPreview}">
@@ -163,7 +163,7 @@
                                         <DataTemplate x:DataType="m:SyllabusTopic">
                                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="16,3,0,3">
                                                 <Label Grid.Column="0" Text="{x:Static app:Icons.Hourglass}" FontFamily="Icons"
-                                                       TextColor="{StaticResource TextSecondary}" FontSize="12" VerticalTextAlignment="Center" />
+                                                       TextColor="{DynamicResource TextSecondary}" FontSize="12" VerticalTextAlignment="Center" />
                                                 <Label Grid.Column="1" Text="{Binding TopicName}" VerticalTextAlignment="Center" />
                                                 <Button Grid.Column="2" Text="{x:Static app:Icons.Delete}" FontFamily="Icons"
                                                         Style="{StaticResource DangerButton}" HeightRequest="30" WidthRequest="36" Padding="0" FontSize="13" VerticalOptions="Center"
@@ -177,7 +177,7 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                     <CollectionView.EmptyView>
-                        <Label Text="Select a syllabus and add chapters." Padding="20" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="Select a syllabus and add chapters." Padding="20" TextColor="{DynamicResource TextSecondary}" />
                     </CollectionView.EmptyView>
                 </CollectionView>
 

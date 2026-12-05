@@ -4,60 +4,60 @@
 
     <!-- ============ Base implicit styles ============ -->
     <Style TargetType="Page" ApplyToDerivedTypes="True">
-        <Setter Property="BackgroundColor" Value="{StaticResource AppBackground}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource AppBackground}" />
     </Style>
 
     <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
         <Setter Property="FontSize" Value="14" />
     </Style>
 
     <Style TargetType="Entry">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextMuted}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="HeightRequest" Value="42" />
         <Setter Property="Margin" Value="0,2" />
     </Style>
 
     <Style TargetType="Editor">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextMuted}" />
         <Setter Property="FontSize" Value="14" />
     </Style>
 
     <Style TargetType="Picker">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="TitleColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="TitleColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="HeightRequest" Value="42" />
     </Style>
 
     <Style TargetType="DatePicker">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="HeightRequest" Value="42" />
     </Style>
 
     <Style TargetType="CheckBox">
-        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <Setter Property="Color" Value="{DynamicResource Primary}" />
     </Style>
 
     <Style TargetType="ProgressBar">
-        <Setter Property="ProgressColor" Value="{StaticResource Primary}" />
+        <Setter Property="ProgressColor" Value="{DynamicResource Primary}" />
     </Style>
 
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <Setter Property="Color" Value="{DynamicResource Primary}" />
     </Style>
 
     <!-- Primary action -->
     <Style TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
         <Setter Property="TextColor" Value="White" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="HeightRequest" Value="40" />
@@ -71,12 +71,12 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryDark}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryDark}" />
                             <Setter Property="Opacity" Value="0.92" />
                         </VisualState.Setters>
                     </VisualState>
@@ -93,15 +93,15 @@
     <!-- ============ Keyed styles ============ -->
     <Style x:Key="IconFont" TargetType="Label">
         <Setter Property="FontFamily" Value="Icons" />
-        <Setter Property="TextColor" Value="{StaticResource SidebarText}" />
+        <Setter Property="TextColor" Value="{DynamicResource SidebarText}" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
     <!-- White panel on the gray canvas: the basic building block of every page. -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Border}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="Stroke" Value="{DynamicResource Border}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
         <Setter Property="Padding" Value="20" />
@@ -115,7 +115,7 @@
     <Style x:Key="TableHeaderRow" TargetType="Grid">
         <Setter Property="Padding" Value="20,12" />
         <Setter Property="ColumnSpacing" Value="10" />
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceAlt}" />
     </Style>
 
     <Style x:Key="TableRow" TargetType="Grid">
@@ -126,8 +126,8 @@
 
     <!-- Informational strip (tips, reminders) -->
     <Style x:Key="InfoBanner" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
-        <Setter Property="Stroke" Value="#D6E2FF" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryBorder}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
         <Setter Property="Padding" Value="16,10" />
@@ -146,8 +146,8 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
-                            <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -158,37 +158,37 @@
     <Style x:Key="PageTitle" TargetType="Label">
         <Setter Property="FontSize" Value="22" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
     </Style>
 
     <Style x:Key="PageSubtitle" TargetType="Label">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
     <Style x:Key="SectionHeader" TargetType="Label">
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
         <Setter Property="Margin" Value="0,8,0,4" />
     </Style>
 
     <Style x:Key="StatValue" TargetType="Label">
         <Setter Property="FontSize" Value="24" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
     </Style>
 
     <Style x:Key="StatLabel" TargetType="Label">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
     <!-- Outlined secondary action -->
     <Style x:Key="SecondaryButton" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="BorderColor" Value="{StaticResource BorderStrong}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BorderColor" Value="{DynamicResource BorderStrong}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="HeightRequest" Value="40" />
@@ -201,14 +201,14 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
-                            <Setter Property="BorderColor" Value="{StaticResource Primary}" />
-                            <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceAlt}" />
+                            <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                            <Setter Property="TextColor" Value="{DynamicResource Primary}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Disabled">
@@ -224,7 +224,7 @@
     <!-- Borderless, for low-emphasis actions in rows and toolbars -->
     <Style x:Key="GhostButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="{StaticResource Primary}" />
+        <Setter Property="TextColor" Value="{DynamicResource Primary}" />
         <Setter Property="BorderWidth" Value="0" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="HeightRequest" Value="36" />
@@ -237,12 +237,12 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Disabled">
@@ -256,7 +256,7 @@
     </Style>
 
     <Style x:Key="DangerButton" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Danger}" />
         <Setter Property="TextColor" Value="White" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="HeightRequest" Value="40" />
@@ -270,12 +270,12 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="#B91C1C" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource DangerHover}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="#B91C1C" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource DangerHover}" />
                             <Setter Property="Opacity" Value="0.92" />
                         </VisualState.Setters>
                     </VisualState>
@@ -291,7 +291,7 @@
 
     <!-- Quiet destructive icon button for table rows -->
     <Style x:Key="DangerIconButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="TextColor" Value="{StaticResource Danger}" />
+        <Setter Property="TextColor" Value="{DynamicResource Danger}" />
         <Setter Property="FontFamily" Value="Icons" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="WidthRequest" Value="36" />
@@ -301,7 +301,7 @@
     <Style x:Key="FieldLabel" TargetType="Label">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="Margin" Value="0,8,0,2" />
     </Style>
 
@@ -310,13 +310,13 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextTransform" Value="Uppercase" />
         <Setter Property="CharacterSpacing" Value="0.6" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
     <!-- 1px separator between rows and sections -->
     <Style x:Key="Divider" TargetType="BoxView">
-        <Setter Property="Color" Value="{StaticResource Border}" />
+        <Setter Property="Color" Value="{DynamicResource Border}" />
         <Setter Property="HeightRequest" Value="1" />
     </Style>
 
@@ -331,7 +331,7 @@
 
     <!-- Circular initials badge used on list rows. -->
     <Style x:Key="Avatar" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 18" />
         <Setter Property="WidthRequest" Value="36" />

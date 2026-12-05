@@ -21,17 +21,17 @@
                 </HorizontalStackLayout>
             </Grid>
 
-            <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
+            <Label Text="{Binding ValidationMessage}" TextColor="{DynamicResource Danger}"
                    IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}" />
 
             <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}"
-                    BackgroundColor="#FEF2F2" Stroke="{StaticResource Danger}" StrokeThickness="1"
+                    BackgroundColor="{DynamicResource DangerSoft}" Stroke="{DynamicResource Danger}" StrokeThickness="1"
                     StrokeShape="RoundRectangle 10" Padding="14,10">
                 <HorizontalStackLayout Spacing="10">
-                    <Label Text="{x:Static app:Icons.Delete}" FontFamily="Icons" TextColor="{StaticResource Danger}"
+                    <Label Text="{x:Static app:Icons.Delete}" FontFamily="Icons" TextColor="{DynamicResource Danger}"
                            FontSize="16" VerticalTextAlignment="Center" />
                     <Label Text="{Binding ErrorMessage, StringFormat='Could not save: {0}'}"
-                           TextColor="{StaticResource Danger}" VerticalTextAlignment="Center" />
+                           TextColor="{DynamicResource Danger}" VerticalTextAlignment="Center" />
                 </HorizontalStackLayout>
             </Border>
 
@@ -145,7 +145,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{DynamicResource Primary}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentView>

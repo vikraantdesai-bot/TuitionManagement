@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using TuitionManagement.Services;
 using TuitionManagement.Views;
 
 namespace TuitionManagement;
@@ -11,6 +12,7 @@ public partial class App : Application
     {
         _services = services;
         InitializeComponent();
+        ThemeService.ApplySaved();
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

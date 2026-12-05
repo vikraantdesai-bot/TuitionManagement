@@ -72,7 +72,7 @@
                     <Border Style="{StaticResource Card}" Padding="0">
                         <CollectionView ItemsSource="{Binding Payments}">
                     <CollectionView.Header>
-                        <Grid ColumnDefinitions="*,1.4*,*,*,0.9*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                        <Grid ColumnDefinitions="*,1.4*,*,*,0.9*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{DynamicResource AppBackground}">
                             <Label Grid.Column="0" Text="Date" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="1" Text="Receipt" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="2" Text="Student" Style="{StaticResource TableHeader}" />
@@ -96,7 +96,7 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                     <CollectionView.EmptyView>
-                        <Label Text="No payments found." Padding="30" HorizontalOptions="Center" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="No payments found." Padding="30" HorizontalOptions="Center" TextColor="{DynamicResource TextSecondary}" />
                     </CollectionView.EmptyView>
                 </CollectionView>
                     </Border>
@@ -114,7 +114,7 @@
         <Border Style="{StaticResource Card}" Padding="0">
             <CollectionView ItemsSource="{Binding MonthlyHistory}">
                 <CollectionView.Header>
-                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{DynamicResource AppBackground}">
                         <Label Grid.Column="0" Text="Period" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="1" Text="Expected" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="2" Text="Paid" Style="{StaticResource TableHeader}" />

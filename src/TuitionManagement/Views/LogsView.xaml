@@ -22,7 +22,7 @@
                         Command="{Binding LoadCommand}">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowClockwise}"
-                                         Color="{StaticResource Primary}" Size="16" />
+                                         Color="{DynamicResource Primary}" Size="16" />
                     </Button.ImageSource>
                 </Button>
                 <Button Grid.Column="4" Text="Clear today" Style="{StaticResource DangerButton}"
@@ -46,12 +46,12 @@
                                     <Label Text="{Binding LevelShort}" TextColor="White" FontSize="11" FontAttributes="Bold" />
                                 </Border>
                                 <Label Grid.Column="1" Text="{Binding Time}" FontSize="12" VerticalOptions="Start"
-                                       TextColor="{StaticResource TextSecondary}" />
+                                       TextColor="{DynamicResource TextSecondary}" />
                                 <Label Grid.Column="2" Text="{Binding Category, StringFormat='[{0}]'}" FontSize="12"
-                                       VerticalOptions="Start" TextColor="{StaticResource TextSecondary}" />
+                                       VerticalOptions="Start" TextColor="{DynamicResource TextSecondary}" />
                                 <VerticalStackLayout Grid.Column="3" Spacing="2">
                                     <Label Text="{Binding Message}" FontSize="13" />
-                                    <Label Text="{Binding Detail}" FontSize="11" TextColor="{StaticResource Danger}"
+                                    <Label Text="{Binding Detail}" FontSize="11" TextColor="{DynamicResource Danger}"
                                            IsVisible="{Binding Detail, Converter={StaticResource StringNotEmpty}}" />
                                 </VerticalStackLayout>
                             </Grid>
@@ -59,12 +59,12 @@
                     </CollectionView.ItemTemplate>
                     <CollectionView.EmptyView>
                         <Label Text="No log entries at this level." HorizontalOptions="Center" VerticalOptions="Center"
-                               Padding="40" TextColor="{StaticResource TextSecondary}" />
+                               Padding="40" TextColor="{DynamicResource TextSecondary}" />
                     </CollectionView.EmptyView>
                 </CollectionView>
 
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                   Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                   Color="{DynamicResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
             </Grid>
         </Border>
     </Grid>

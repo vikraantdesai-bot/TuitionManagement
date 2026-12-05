@@ -23,7 +23,10 @@ public partial class SubjectsViewModel : ViewModelBase
     public ObservableCollection<Subject> Subjects { get; } = new();
 
     [ObservableProperty] private string? searchTerm;
-    [ObservableProperty] private bool? activeFilter;
+    [ObservableProperty] private string activeFilter = "All";
+
+    /// <summary>Maps the Status picker label to the repository filter (null = all).</summary>
+    private bool? ActiveFilterValue => ActiveFilter switch { "Active" => true, "Inactive" => false, _ => null };
     [ObservableProperty] private Subject? selectedSubject;
 
     // Inline editor state
@@ -32,7 +35,7 @@ public partial class SubjectsViewModel : ViewModelBase
     [ObservableProperty] private Subject draft = new();
     [ObservableProperty] private string? validationMessage;
 
-    public Array ActiveFilters { get; } = new bool?[] { null, true, false };
+    public string[] ActiveFilters { get; } = { "All", "Active", "Inactive" };
     public Array Boards { get; } = Enum.GetValues(typeof(SubjectBoard));
 
     public override async Task OnNavigatedToAsync(object? parameter) => await LoadAsync();
@@ -42,7 +45,7 @@ public partial class SubjectsViewModel : ViewModelBase
     {
         await RunBusyAsync(async () =>
         {
-            var list = await _subjects.SearchAsync(SearchTerm, null, ActiveFilter);
+            var list = await _subjects.SearchAsync(SearchTerm, null, ActiveFilterValue);
             Subjects.Clear();
             foreach (var s in list) Subjects.Add(s);
         });

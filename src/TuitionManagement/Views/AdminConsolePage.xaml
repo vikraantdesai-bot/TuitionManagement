@@ -11,17 +11,17 @@
     <Grid x:Name="ShellRoot">
 
         <!-- ===================== Content ===================== -->
-        <Grid x:Name="ContentHost" RowDefinitions="Auto,Auto,*" BackgroundColor="{StaticResource AppBackground}"
+        <Grid x:Name="ContentHost" RowDefinitions="Auto,Auto,*" BackgroundColor="{DynamicResource AppBackground}"
               Margin="248,0,0,0">
 
             <!-- Top bar: page title + date on the left, the two most common tasks on the right -->
             <Grid x:Name="TopBar" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="28,16"
-                  BackgroundColor="{StaticResource Surface}">
+                  BackgroundColor="{DynamicResource Surface}">
 
                 <!-- Hamburger: compact layouts only (see AdminConsolePage.xaml.cs) -->
                 <Button x:Name="HamburgerButton" Grid.Column="0" IsVisible="False"
                         Text="{x:Static app:Icons.Navigation}" FontFamily="Icons" FontSize="20"
-                        Style="{StaticResource GhostButton}" TextColor="{StaticResource TextPrimary}"
+                        Style="{StaticResource GhostButton}" TextColor="{DynamicResource TextPrimary}"
                         WidthRequest="44" HeightRequest="44" Padding="0" Clicked="OnHamburgerClicked" />
 
                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
@@ -34,7 +34,7 @@
                             Command="{Binding QuickNewAdmissionCommand}">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Add}"
-                                             Color="{StaticResource TextPrimary}" Size="16" />
+                                             Color="{DynamicResource TextPrimary}" Size="16" />
                         </Button.ImageSource>
                     </Button>
                     <Button Text="Collect Fee" Command="{Binding QuickCollectFeeCommand}">
@@ -58,20 +58,20 @@
 
         <!-- ===================== Sidebar: docked when wide, drawer when narrow ===================== -->
         <Border x:Name="Sidebar" WidthRequest="248" HorizontalOptions="Start" StrokeThickness="0"
-                BackgroundColor="{StaticResource SidebarBackground}">
+                BackgroundColor="{DynamicResource SidebarBackground}">
             <Grid RowDefinitions="Auto,*,Auto">
 
                 <!-- Brand -->
                 <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="20,22,20,18">
-                    <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource Accent}"
+                    <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{DynamicResource Accent}"
                             WidthRequest="40" HeightRequest="40">
                         <Label Text="{x:Static app:Icons.BookOpen}" FontFamily="Icons" FontSize="20"
-                               TextColor="{StaticResource SidebarBackground}"
+                               TextColor="{DynamicResource SidebarBackground}"
                                HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
                         <Label Text="Veers Academy" FontSize="16" FontAttributes="Bold" TextColor="White" />
-                        <Label Text="Tuition Management" FontSize="12" TextColor="{StaticResource SidebarText}" />
+                        <Label Text="Tuition Management" FontSize="12" TextColor="{DynamicResource SidebarText}" />
                     </VerticalStackLayout>
                 </Grid>
 
@@ -83,7 +83,7 @@
                                 <!-- Group header -->
                                 <Label Text="{Binding Label}" IsVisible="{Binding IsHeader}"
                                        FontSize="11" FontAttributes="Bold" TextTransform="Uppercase" CharacterSpacing="1"
-                                       TextColor="{StaticResource MenuIcon}" Padding="22,16,20,6" />
+                                       TextColor="{DynamicResource MenuIcon}" Padding="22,16,20,6" />
 
                                 <!-- Selectable item -->
                                 <Border IsVisible="{Binding IsHeader, Converter={StaticResource InverseBool}}"
@@ -91,7 +91,7 @@
                                         Padding="12,9" BackgroundColor="Transparent">
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource SidebarSelected}" />
+                                            <Setter Property="BackgroundColor" Value="{DynamicResource SidebarSelected}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <Border.GestureRecognizers>
@@ -105,15 +105,15 @@
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                         <Label Grid.Column="0" Text="{Binding Glyph}" FontFamily="Icons"
                                                FontSize="17" VerticalTextAlignment="Center"
-                                               TextColor="{StaticResource MenuIcon}">
+                                               TextColor="{DynamicResource MenuIcon}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                                    <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                                    <Setter Property="TextColor" Value="{DynamicResource Accent}" />
                                                 </DataTrigger>
                                             </Label.Triggers>
                                         </Label>
                                         <Label Grid.Column="1" Text="{Binding Label}" FontSize="14"
-                                               TextColor="{StaticResource SidebarText}" VerticalTextAlignment="Center">
+                                               TextColor="{DynamicResource SidebarText}" VerticalTextAlignment="Center">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                                     <Setter Property="TextColor" Value="White" />
@@ -130,19 +130,19 @@
 
                 <!-- Signed-in user + sign out -->
                 <Border Grid.Row="2" Margin="12,8,12,14" Padding="12,10" StrokeThickness="0"
-                        StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource SidebarHover}">
+                        StrokeShape="RoundRectangle 10" BackgroundColor="{DynamicResource SidebarHover}">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                        <Border Grid.Column="0" Style="{StaticResource Avatar}" BackgroundColor="{StaticResource Primary}">
+                        <Border Grid.Column="0" Style="{StaticResource Avatar}" BackgroundColor="{DynamicResource Primary}">
                             <Label Text="{Binding UserInitials}" TextColor="White" FontSize="13" FontAttributes="Bold"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
                             <Label Text="{Binding CurrentUser}" TextColor="White" FontSize="13" FontAttributes="Bold"
                                    LineBreakMode="TailTruncation" />
-                            <Label Text="{Binding CurrentUserRole}" TextColor="{StaticResource SidebarText}" FontSize="12" />
+                            <Label Text="{Binding CurrentUserRole}" TextColor="{DynamicResource SidebarText}" FontSize="12" />
                         </VerticalStackLayout>
                         <Button Grid.Column="2" Text="{x:Static app:Icons.SignOut}" FontFamily="Icons" FontSize="18"
-                                Style="{StaticResource GhostButton}" TextColor="{StaticResource SidebarText}"
+                                Style="{StaticResource GhostButton}" TextColor="{DynamicResource SidebarText}"
                                 WidthRequest="36" Padding="0" ToolTipProperties.Text="Sign out"
                                 Command="{Binding LogoutCommand}" />
                     </Grid>

@@ -37,7 +37,7 @@
                         Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowDownload}"
-                                         Color="{StaticResource Primary}" Size="16" />
+                                         Color="{DynamicResource Primary}" Size="16" />
                     </Button.ImageSource>
                 </Button>
             </Grid>
@@ -55,7 +55,7 @@
                     IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=Student}">
                 <CollectionView ItemsSource="{Binding StudentReport}">
                     <CollectionView.Header>
-                        <Grid ColumnDefinitions="2*,1.2*,0.6*,*,2*,0.8*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                        <Grid ColumnDefinitions="2*,1.2*,0.6*,*,2*,0.8*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{DynamicResource AppBackground}">
                             <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
@@ -84,7 +84,7 @@
                     IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=Fee}">
                 <CollectionView ItemsSource="{Binding FeeReport}">
                     <CollectionView.Header>
-                        <Grid ColumnDefinitions="2*,*,*,*,*,0.9*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                        <Grid ColumnDefinitions="2*,*,*,*,*,0.9*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{DynamicResource AppBackground}">
                             <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="1" Text="Period" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="2" Text="Expected" Style="{StaticResource TableHeader}" />
@@ -113,7 +113,7 @@
                     IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=Outstanding}">
                 <CollectionView ItemsSource="{Binding OutstandingReport}">
                     <CollectionView.Header>
-                        <Grid ColumnDefinitions="2*,1.4*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                        <Grid ColumnDefinitions="2*,1.4*,*,*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{DynamicResource AppBackground}">
                             <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="2" Text="Mobile" Style="{StaticResource TableHeader}" />
@@ -126,7 +126,7 @@
                                 <Label Grid.Column="0" Text="{Binding StudentName}" />
                                 <Label Grid.Column="1" Text="{Binding AdmissionNumber}" />
                                 <Label Grid.Column="2" Text="{Binding MobileNumber}" />
-                                <Label Grid.Column="3" Text="{Binding Outstanding, Converter={StaticResource Currency}}" TextColor="{StaticResource Danger}" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="{Binding Outstanding, Converter={StaticResource Currency}}" TextColor="{DynamicResource Danger}" FontAttributes="Bold" />
                             </Grid>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
@@ -138,7 +138,7 @@
                     IsVisible="{Binding SelectedReportType, Converter={StaticResource EnumEquals}, ConverterParameter=SyllabusProgress}">
                 <CollectionView ItemsSource="{Binding SyllabusReport}">
                     <CollectionView.Header>
-                        <Grid ColumnDefinitions="2*,*,0.7*,*,*,*,*,0.8*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource AppBackground}">
+                        <Grid ColumnDefinitions="2*,*,0.7*,*,*,*,*,0.8*" ColumnSpacing="10" Padding="16,10" BackgroundColor="{DynamicResource AppBackground}">
                             <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="1" Text="Subject" Style="{StaticResource TableHeader}" />
                             <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
@@ -156,8 +156,8 @@
                                 <Label Grid.Column="1" Text="{Binding SubjectName}" />
                                 <Label Grid.Column="2" Text="{Binding ClassName}" />
                                 <Label Grid.Column="3" Text="{Binding TotalTopics}" />
-                                <Label Grid.Column="4" Text="{Binding Completed}" TextColor="{StaticResource Success}" />
-                                <Label Grid.Column="5" Text="{Binding InProgress}" TextColor="{StaticResource Warning}" />
+                                <Label Grid.Column="4" Text="{Binding Completed}" TextColor="{DynamicResource Success}" />
+                                <Label Grid.Column="5" Text="{Binding InProgress}" TextColor="{DynamicResource Warning}" />
                                 <Label Grid.Column="6" Text="{Binding Pending}" />
                                 <Label Grid.Column="7" Text="{Binding ProgressPercent}" />
                             </Grid>
@@ -166,7 +166,7 @@
                 </CollectionView>
             </Border>
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{DynamicResource Primary}"
                                HorizontalOptions="Center" VerticalOptions="Center" />
             </Grid>
         </ScrollView>

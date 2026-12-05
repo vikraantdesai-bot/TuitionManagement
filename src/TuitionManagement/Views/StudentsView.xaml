@@ -49,7 +49,7 @@
 
                     <!-- Column headers -->
                     <Grid Grid.Row="0" ColumnDefinitions="2*,1.2*,0.6*,*,0.8*,0.8*,1.4*" ColumnSpacing="10"
-                          Padding="20,12" BackgroundColor="{StaticResource SurfaceAlt}">
+                          Padding="20,12" BackgroundColor="{DynamicResource SurfaceAlt}">
                         <Label Grid.Column="0" Text="Student" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="1" Text="Admission No" Style="{StaticResource TableHeader}" />
                         <Label Grid.Column="2" Text="Class" Style="{StaticResource TableHeader}" />
@@ -70,7 +70,7 @@
                                             <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                 <Border Grid.Column="0" Style="{StaticResource Avatar}">
                                                     <Label Text="{Binding FullName, Converter={StaticResource Initials}}"
-                                                           FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}"
+                                                           FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource Primary}"
                                                            HorizontalOptions="Center" VerticalOptions="Center" />
                                                 </Border>
                                                 <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
@@ -108,7 +108,7 @@
                             <CollectionView.EmptyView>
                                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="40" Spacing="6">
                                     <Label Text="{x:Static app:Icons.Person}" FontFamily="Icons" FontSize="32"
-                                           TextColor="{StaticResource TextMuted}" HorizontalOptions="Center" />
+                                           TextColor="{DynamicResource TextMuted}" HorizontalOptions="Center" />
                                     <Label Text="No students found" FontAttributes="Bold" HorizontalOptions="Center" />
                                     <Label Text="Change the filters, or add a new student." Style="{StaticResource StatLabel}"
                                            HorizontalOptions="Center" />

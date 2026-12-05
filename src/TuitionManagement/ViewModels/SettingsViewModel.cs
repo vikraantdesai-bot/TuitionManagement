@@ -8,6 +8,22 @@ using TuitionManagement.Services.Pdf;
 
 namespace TuitionManagement.ViewModels;
 
+public partial class ThemeTile : ObservableObject
+{
+    public ThemeTile(ThemeOption theme) => Theme = theme;
+    public ThemeOption Theme { get; }
+    [ObservableProperty] private bool isSelected;
+}
+
+public sealed class ThemePackGroup
+{
+    public ThemePackGroup(string name, IReadOnlyList<ThemeTile> themes) { Name = name; Themes = themes; }
+    public string Name { get; }
+    public string Title => $"{Name} pack";
+    public string Summary => $"{Themes.Count(t => !t.Theme.IsDark)} light · {Themes.Count(t => t.Theme.IsDark)} dark";
+    public IReadOnlyList<ThemeTile> Themes { get; }
+}
+
 public partial class SettingsViewModel : ViewModelBase
 {
     private readonly ISettingsService _settings;
@@ -53,8 +69,29 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string newPassword = string.Empty;
     [ObservableProperty] private string confirmPassword = string.Empty;
 
+    /// <summary>Theme picker (Appearance card): one group per theme pack.</summary>
+    public IReadOnlyList<ThemePackGroup> ThemePacks { get; } = ThemeService.Packs
+        .Select(p => new ThemePackGroup(p.Key, p.Select(t => new ThemeTile(t)).ToList()))
+        .ToList();
+
+    private IEnumerable<ThemeTile> Themes => ThemePacks.SelectMany(p => p.Themes);
+
+    [RelayCommand]
+    private void SelectTheme(ThemeTile? tile)
+    {
+        if (tile is null) return;
+        ThemeService.Apply(tile.Theme.Key);
+        SyncThemeSelection();
+    }
+
+    private void SyncThemeSelection()
+    {
+        foreach (var t in Themes) t.IsSelected = t.Theme.Key == ThemeService.Current?.Key;
+    }
+
     public override Task OnNavigatedToAsync(object? parameter)
     {
+        SyncThemeSelection();
         DefaultAcademicYear = _settings.DefaultAcademicYear;
         ServerAddress = _settings.ApiBaseUrl;
         SmsGatewayUrl = _settings.SmsGatewayUrl;
