@@ -22,6 +22,7 @@
             <conv:PercentToProgressConverter x:Key="PercentToProgress" />
             <conv:EnumEqualsConverter x:Key="EnumEquals" />
             <conv:LogLevelToColorConverter x:Key="LogLevelColor" />
+            <conv:InitialsConverter x:Key="Initials" />
             <conv:ViewLocator x:Key="ViewLocator" />
         </ResourceDictionary>
     </Application.Resources>

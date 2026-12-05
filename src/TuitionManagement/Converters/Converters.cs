@@ -45,30 +45,37 @@ public class CurrencyConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>Maps a PaymentStatus to a display color.</summary>
+/// <summary>Status pills: ConverterParameter "soft" returns a light tint of the color for the chip background.</summary>
+internal static class StatusTint
+{
+    public static Color Apply(Color color, object? parameter) =>
+        parameter as string == "soft" ? color.WithAlpha(0.13f) : color;
+}
+
+/// <summary>Maps a PaymentStatus to a display color ("soft" parameter: light tint).</summary>
 public class PaymentStatusToColorConverter : IValueConverter
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => StatusTint.Apply(value switch
     {
         PaymentStatus.Paid => Color.FromArgb("#16A34A"),
         PaymentStatus.PartiallyPaid => Color.FromArgb("#D97706"),
         PaymentStatus.Pending => Color.FromArgb("#DC2626"),
         _ => Color.FromArgb("#64748B")
-    };
+    }, parameter);
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>Maps a StudentStatus to a display color.</summary>
+/// <summary>Maps a StudentStatus to a display color ("soft" parameter: light tint).</summary>
 public class StudentStatusToColorConverter : IValueConverter
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => StatusTint.Apply(value switch
     {
         StudentStatus.Active => Color.FromArgb("#16A34A"),
         StudentStatus.Inactive => Color.FromArgb("#64748B"),
         StudentStatus.Completed => Color.FromArgb("#2563EB"),
         StudentStatus.Left => Color.FromArgb("#DC2626"),
         _ => Color.FromArgb("#64748B")
-    };
+    }, parameter);
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
@@ -141,6 +148,24 @@ public class EnumEqualsConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value?.ToString() == parameter?.ToString();
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>"Rahul Kumar Sharma" -> "RS": up to two initials for avatar badges.</summary>
+public class InitialsConverter : IValueConverter
+{
+    public static string Of(string? name)
+    {
+        var parts = (name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length switch
+        {
+            0 => "?",
+            1 => parts[0][..1].ToUpperInvariant(),
+            _ => (parts[0][..1] + parts[^1][..1]).ToUpperInvariant()
+        };
+    }
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => Of(value as string);
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 

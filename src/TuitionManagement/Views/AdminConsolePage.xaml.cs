@@ -4,7 +4,7 @@ namespace TuitionManagement.Views;
 
 public partial class AdminConsolePage : ContentPage
 {
-    private const double SidebarWidth = 264;
+    private const double SidebarWidth = 248;
 
     private bool? _isCompact;
     private bool _drawerBusy;
@@ -43,7 +43,8 @@ public partial class AdminConsolePage : ContentPage
 
         HamburgerButton.IsVisible = compact;
         TodayLabel.IsVisible = !compact;
-        TopBar.Padding = compact ? new Thickness(10, 12) : new Thickness(28, 20);
+        QuickActions.IsVisible = !compact;
+        TopBar.Padding = compact ? new Thickness(10, 10) : new Thickness(28, 16);
         ContentHost.Margin = compact ? new Thickness(0) : new Thickness(SidebarWidth, 0, 0, 0);
 
         Scrim.IsVisible = false;
@@ -72,6 +73,19 @@ public partial class AdminConsolePage : ContentPage
         {
             _drawerBusy = false;
         }
+    }
+
+    // Hover highlight for sidebar items (desktop). Selected items keep their own color.
+    private void OnMenuPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is Border { BindingContext: NavItem { IsSelected: false } } border &&
+            Application.Current?.Resources.TryGetValue("SidebarHover", out var hover) == true && hover is Color color)
+            border.BackgroundColor = color;
+    }
+
+    private void OnMenuPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Border border) border.ClearValue(VisualElement.BackgroundColorProperty);
     }
 
     private async void OnScrimTapped(object? sender, TappedEventArgs e) => await CloseDrawerAsync();

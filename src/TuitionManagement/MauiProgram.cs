@@ -125,6 +125,10 @@ public static class MauiProgram
         var app = builder.Build();
 
 #if WINDOWS
+        // WinUI gives every CheckBox a 120px minimum width, which pushes its label far away.
+        Microsoft.Maui.Handlers.CheckBoxHandler.Mapper.AppendToMapping("CompactCheckBox",
+            (handler, _) => handler.PlatformView.MinWidth = 0);
+
         if (UseLocalDatabase(configuration))
         {
             // Prepare the database at startup (tolerant of SQL-script or migration provisioning).

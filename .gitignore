@@ -368,3 +368,8 @@ installer/Api/Output/
 # Release builds, packages and database dumps: kept locally, never committed
 deploy/
 Database/*LiveBackup*.sql
+
+# Android release signing secrets: kept locally, never committed
+*.keystore
+*.jks
+signing.local.props

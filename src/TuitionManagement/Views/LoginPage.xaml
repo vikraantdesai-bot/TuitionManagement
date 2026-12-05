@@ -7,74 +7,143 @@
              x:DataType="vm:LoginViewModel"
              Title="Sign in">
 
-    <!-- Outer margin keeps the card off screen edges on phones; ScrollView lets small
-         landscape viewports reach the Sign In button when the keyboard is up.
-         The grid's star column caps the card at 420 px but lets it shrink on narrow phones. -->
-    <ScrollView BackgroundColor="{StaticResource AppBackground}" Padding="20">
-        <Grid ColumnDefinitions="*" MaximumWidthRequest="420" HorizontalOptions="Center">
-            <Border Padding="36" VerticalOptions="Center" HorizontalOptions="Fill"
-                    Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="14">
+    <!-- Wide: brand panel left, form right. Compact (phones): form only (see LoginPage.xaml.cs). -->
+    <Grid x:Name="LoginRoot" ColumnDefinitions="5*,6*">
 
-                    <Label Text="{x:Static app:Icons.Home}" FontFamily="Icons" FontSize="40"
-                           TextColor="{StaticResource AccentDeep}" HorizontalOptions="Center" />
-                    <Label Text="Veers Academy" Style="{StaticResource PageTitle}"
-                           HorizontalOptions="Center" />
-                    <Label Text="Admin Console Sign In" Style="{StaticResource StatLabel}"
-                           HorizontalOptions="Center" />
+        <!-- ============ Brand panel ============ -->
+        <Grid x:Name="BrandPanel" Grid.Column="0" Padding="56,48" RowDefinitions="Auto,*,Auto">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0F1E3D" Offset="0" />
+                    <GradientStop Color="#1E3A8A" Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
 
-                    <Label Text="Username" Style="{StaticResource FieldLabel}" />
-                    <Entry Text="{Binding Username}" Placeholder="admin" ReturnType="Next" />
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Grid.Column="0" Style="{StaticResource IconBadge}" BackgroundColor="{StaticResource Accent}">
+                    <Label Text="{x:Static app:Icons.BookOpen}" FontFamily="Icons" FontSize="22"
+                           TextColor="#0F1E3D" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Grid.Column="1" Text="Veers Academy" TextColor="White" FontSize="20" FontAttributes="Bold"
+                       VerticalTextAlignment="Center" />
+            </Grid>
 
-                    <Label Text="Password" Style="{StaticResource FieldLabel}" />
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Entry Grid.Column="0" Text="{Binding Password}"
-                               IsPassword="{Binding IsPasswordVisible, Converter={StaticResource InverseBool}}"
-                               Placeholder="••••••••" ReturnType="Go" />
-                        <Button Grid.Column="1" Text="{x:Static app:Icons.Eye}" FontFamily="Icons"
-                                BackgroundColor="Transparent" TextColor="{StaticResource TextSecondary}"
-                                WidthRequest="44" Command="{Binding TogglePasswordVisibilityCommand}" />
-                    </Grid>
+            <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="16" MaximumWidthRequest="440"
+                                 HorizontalOptions="Start">
+                <Label Text="Run your academy from one place." TextColor="White" FontSize="30"
+                       FontAttributes="Bold" LineBreakMode="WordWrap" />
+                <Label Text="Admissions, fees, attendance and syllabus progress, organised and always up to date."
+                       TextColor="#C7D2E5" FontSize="15" LineBreakMode="WordWrap" />
 
-                    <HorizontalStackLayout Spacing="8">
-                        <CheckBox IsChecked="{Binding RememberMe}" />
-                        <Label Text="Remember me" VerticalTextAlignment="Center" />
+                <VerticalStackLayout Spacing="12" Margin="0,16,0,0">
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="{x:Static app:Icons.Money}" FontFamily="Icons" FontSize="18"
+                               TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                        <Label Text="Collect fees and send reminders in seconds" TextColor="#E2E8F0" VerticalTextAlignment="Center" />
                     </HorizontalStackLayout>
-
-                    <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}"
-                           IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}"
-                           FontSize="13" />
-
-                    <Button Text="Sign In" Command="{Binding LoginCommand}" Margin="0,8,0,0" />
-
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                       Color="{StaticResource Primary}" HeightRequest="24" />
-
-                    <Label Text="Default: admin / Admin@123" Style="{StaticResource StatLabel}"
-                           HorizontalOptions="Center" Margin="0,6,0,0" />
-
-                    <!-- Server / database settings: reachable before login so a fresh APK can be
-                         pointed at the TuitionManagement.Api server (mobile has no direct DB access). -->
-                    <Button Text="Server settings" Style="{StaticResource SecondaryButton}"
-                            Command="{Binding ToggleServerPanelCommand}" Margin="0,12,0,0" />
-
-                    <VerticalStackLayout Spacing="10" IsVisible="{Binding IsServerPanelVisible}">
-                        <Label Text="Server / API address" Style="{StaticResource FieldLabel}" />
-                        <Entry Text="{Binding ServerAddress}" Placeholder="http://10.0.2.2:5180" Keyboard="Url" />
-                        <Label Text="Android emulator: http://10.0.2.2:5180.  Phone/tablet: your PC's LAN address, e.g. http://192.168.1.10:5180 (the API must be running and reachable)."
-                               Style="{StaticResource StatLabel}" LineBreakMode="WordWrap" />
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                            <Button Grid.Column="0" Text="Save" Style="{StaticResource SecondaryButton}"
-                                    Command="{Binding SaveServerCommand}" />
-                            <Button Grid.Column="1" Text="Test Connection" Command="{Binding TestServerCommand}" />
-                        </Grid>
-                        <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Success}" LineBreakMode="WordWrap"
-                               IsVisible="{Binding ServerStatusIsError, Converter={StaticResource InverseBool}}" />
-                        <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap"
-                               IsVisible="{Binding ServerStatusIsError}" />
-                    </VerticalStackLayout>
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="{x:Static app:Icons.Checkmark}" FontFamily="Icons" FontSize="18"
+                               TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                        <Label Text="Mark daily attendance for a whole class" TextColor="#E2E8F0" VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="{x:Static app:Icons.ClipboardTask}" FontFamily="Icons" FontSize="18"
+                               TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                        <Label Text="Track every student's syllabus progress" TextColor="#E2E8F0" VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
-            </Border>
+            </VerticalStackLayout>
+
+            <Label Grid.Row="2" Text="Tuition Management System" TextColor="#8EA2C6" FontSize="12" />
         </Grid>
-    </ScrollView>
+
+        <!-- ============ Sign-in form ============ -->
+        <!-- ScrollView lets small landscape viewports reach the Sign In button when the keyboard is up. -->
+        <ScrollView x:Name="FormPanel" Grid.Column="1" BackgroundColor="{StaticResource AppBackground}">
+            <Grid Padding="24,40" VerticalOptions="Center">
+                <Border Style="{StaticResource Card}" Padding="36,32" MaximumWidthRequest="420"
+                        HorizontalOptions="Fill">
+                    <VerticalStackLayout Spacing="6">
+
+                        <!-- Shown on phones, where the brand panel is hidden -->
+                        <Border x:Name="CompactLogo" IsVisible="False" Style="{StaticResource IconBadge}"
+                                BackgroundColor="{StaticResource Accent}" HorizontalOptions="Start" Margin="0,0,0,10">
+                            <Label Text="{x:Static app:Icons.BookOpen}" FontFamily="Icons" FontSize="22"
+                                   TextColor="#0F1E3D" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <Label Text="Welcome back" Style="{StaticResource PageTitle}" />
+                        <Label Text="Sign in to the Veers Academy admin console." Style="{StaticResource PageSubtitle}"
+                               Margin="0,0,0,12" />
+
+                        <Label Text="Username" Style="{StaticResource FieldLabel}" />
+                        <Entry x:Name="UsernameEntry" Text="{Binding Username}" Placeholder="Enter your username"
+                               ReturnType="Next" />
+
+                        <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                            <Entry x:Name="PasswordEntry" Grid.Column="0" Text="{Binding Password}"
+                                   IsPassword="{Binding IsPasswordVisible, Converter={StaticResource InverseBool}}"
+                                   Placeholder="Enter your password" ReturnType="Go"
+                                   ReturnCommand="{Binding LoginCommand}" />
+                            <Button Grid.Column="1" Text="{x:Static app:Icons.Eye}" FontFamily="Icons" FontSize="18"
+                                    Style="{StaticResource GhostButton}" TextColor="{StaticResource TextSecondary}"
+                                    WidthRequest="42" HeightRequest="42" Padding="0"
+                                    ToolTipProperties.Text="Show or hide password"
+                                    Command="{Binding TogglePasswordVisibilityCommand}" />
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="6" Margin="0,4,0,0">
+                            <CheckBox IsChecked="{Binding RememberMe}" />
+                            <Label Text="Keep me signed in" VerticalTextAlignment="Center" />
+                        </HorizontalStackLayout>
+
+                        <!-- Error message -->
+                        <Border IsVisible="{Binding ValidationMessage, Converter={StaticResource StringNotEmpty}}"
+                                BackgroundColor="{StaticResource DangerSoft}" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8" Padding="12,10">
+                            <Label Text="{Binding ValidationMessage}" TextColor="{StaticResource Danger}" FontSize="13"
+                                   LineBreakMode="WordWrap" />
+                        </Border>
+
+                        <Grid Margin="0,10,0,0">
+                            <Button Text="Sign In" HeightRequest="44" Command="{Binding LoginCommand}" />
+                            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White"
+                                               HeightRequest="22" WidthRequest="22" HorizontalOptions="End"
+                                               Margin="0,0,14,0" />
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,18,0,6" />
+
+                        <!-- Server / database settings: reachable before login so a fresh APK can be
+                             pointed at the TuitionManagement.Api server (mobile has no direct DB access). -->
+                        <Button Text="Server settings" Style="{StaticResource GhostButton}" HorizontalOptions="Center"
+                                TextColor="{StaticResource TextSecondary}"
+                                Command="{Binding ToggleServerPanelCommand}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Settings}"
+                                                 Color="{StaticResource TextSecondary}" Size="16" />
+                            </Button.ImageSource>
+                        </Button>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="{Binding IsServerPanelVisible}">
+                            <Label Text="Server / API address" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding ServerAddress}" Placeholder="http://192.168.1.10:5180" Keyboard="Url" />
+                            <Label Text="Android emulator: http://10.0.2.2:5180. Phone or tablet: your PC's network address, e.g. http://192.168.1.10:5180 (the API must be running and reachable)."
+                                   Style="{StaticResource StatLabel}" FontSize="12" LineBreakMode="WordWrap" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                                <Button Grid.Column="0" Text="Save" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding SaveServerCommand}" />
+                                <Button Grid.Column="1" Text="Test Connection" Command="{Binding TestServerCommand}" />
+                            </Grid>
+                            <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Success}" LineBreakMode="WordWrap"
+                                   IsVisible="{Binding ServerStatusIsError, Converter={StaticResource InverseBool}}" />
+                            <Label Text="{Binding ServerStatus}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap"
+                                   IsVisible="{Binding ServerStatusIsError}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </ScrollView>
+    </Grid>
 </ContentPage>
